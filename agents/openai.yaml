@@ -1,0 +1,4 @@
+interface:
+  display_name: "UECS — Engineering Checks"
+  short_description: "Risk-based checks for software and AI agents"
+  default_prompt: "Use $uecs to assess this system against applicable checks and report evidence, risks, and next steps."
