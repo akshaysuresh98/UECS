@@ -1,19 +1,22 @@
 ---
 name: uecs
-description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, deploy, and investigate software, APIs, infrastructure, CI/CD, AI agents, LLM features, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions or one-line answers.
+description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, deploy, and investigate software, SaaS, APIs, infrastructure, CI/CD, AI agents, LLM features, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a full test plan or release sign-off checklist; checks such as leaked API keys, rate limiting, fake payments, load, accessibility, backups, or AI evals; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions or one-line answers.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # UECS — Ultimate Engineering Checks Standard
 
 UECS is a decision method for engineering work: establish scope and risk, pick only the checks that risk calls for, and report what the evidence shows. It is not a mandate to add tools, documents, dependencies, or ceremony.
 
+Core principle: no software is production-ready just because its features work. It is validated across functionality, security, performance, reliability, cost, user experience, data integrity, operations, AI behaviour where present, and recovery.
+
 The user's explicit instructions take priority over this skill's defaults. Safety limits on authorization and live-system impact still apply.
 
 ## When to use
 
 - Production readiness, launch, or release-blocker questions for a service, API, app, or pipeline.
+- A full test plan or release sign-off across all UECS test categories.
 - Auditing apps written largely by AI tools or vibe-coded (secrets in the frontend, open database rules, UI-only auth, invented packages).
 - Security, privacy, reliability, performance, or architecture reviews and threat models.
 - Implementing or fixing code where the change must reach callers, tests, and config.
@@ -70,6 +73,8 @@ Read only the modules the task needs. Each is one level deep from this file.
 |---|---|
 | Any assessment (always first) | [assessment method](references/assessment-method.md) |
 | App built with AI tools or vibe-coded | [AI-built apps](references/ai-built-apps.md), then the modules it points to |
+| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 162 tests in 10 categories, each with steps, pass evidence, and when it is required |
+| Leaked API keys, rate limiting, fake payments | [top tests with detailed steps](references/tests-security.md#detailed-steps-for-the-top-tests) |
 | Product, design, code, data, APIs, UX, accessibility, cost | [universal checks](references/universal-engineering.md) |
 | Threat model, auth, privacy, secrets, supply chain, CI/CD, containers | [security](references/security.md) |
 | Tests, resilience, observability, release, rollback | [reliability, testing, deployment](references/reliability-testing-deployment.md) |
@@ -78,7 +83,7 @@ Read only the modules the task needs. Each is one level deep from this file.
 | Authorized discovery or compatibility work | [reverse engineering](references/reverse-engineering.md) |
 | Citing a standard or version | [source register](references/source-register.md); recheck living docs before relying on current behavior |
 
-Use [templates](templates/) (assessment, threat model, source audit) when a written artifact helps. Do not fill every template for every task.
+Use [templates](templates/) (assessment, threat model, source audit, [sign-off checklist](templates/signoff-checklist.md)) when a written artifact helps. Do not fill every template for every task.
 
 ## Report contract
 
@@ -100,6 +105,7 @@ Every response ends with one or two lines naming what was skipped or not checked
 | Mistake | Correct behavior |
 |---|---|
 | "No issues found" reported as PASS | No discovered issue is not evidence. Mark Unknown or Not tested. |
+| Calling it production-ready because the features work | Check the risk profile's required tests across all categories in the test catalogue. |
 | Running every check on a small change | Pick checks by risk profile; say which were skipped and why. |
 | Patching the symptom in each consumer | Trace callers; fix the shared root cause once. |
 | Adding a package for a few lines | Check codebase, standard library, then installed dependencies. |

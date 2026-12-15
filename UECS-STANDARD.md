@@ -1,9 +1,11 @@
 # Ultimate Engineering Checks Standard (UECS)
 
-**Standard version:** 1.2  
+**Standard version:** 1.3  
 **Purpose:** A practical, risk-based engineering quality system for making, verifying, and operating software decisions. It exposes assumptions, identifies failure modes, defines observable acceptance criteria, and improves reliability and safety through a system lifecycle.
 
 UECS is a method, not a mandate to add tools, dependencies, documents, or ceremony. Apply relevant checks in proportion to risk.
+
+Core principle: no software is production-ready just because its features work. It must be validated across functionality, security, performance, reliability, cost, user experience, data integrity, operations, AI behaviour where present, and recovery. UECS is a reusable engineering quality standard and sign-off checklist for software, SaaS, AI systems, agents, automations, and infrastructure. Not every project needs every test: the risk profile decides which are required.
 
 ## Governing principles
 
@@ -76,6 +78,25 @@ Treat code written largely by AI tools as unverified input. Audit P0 areas first
 Confirm target, permission, methods, data handling, environment, limits, and prohibited actions. Begin with public docs, normal low-impact observation, and static inspection where sufficient. For binaries, record provenance/hash, work on a copy, and isolate analysis. Use instrumentation or traffic interception only in an authorized test environment.
 
 Do not bypass access controls, evade monitoring/rate limits, extract credentials, exfiltrate sensitive data, replay live traffic without permission, or copy protected source/assets. Separate observed behavior from inference; decompilation may be incomplete. Independently implement documented behavior.
+
+## Test catalogue and sign-off
+
+UECS defines 162 named tests in ten categories. 74 come from the original UECS list; 88 were added to close gaps against ISO/IEC 25010:2023, OWASP Top 10:2025, OWASP WSTG and API Security Top 10, WCAG 2.2, SRE practice, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
+
+| # | Category | Tests (original + added) |
+|---|---|---|
+| 1 | Core engineering | 21 (7 + 14) |
+| 2 | Security | 23 (10 + 13) |
+| 3 | Performance and reliability | 17 (10 + 7) |
+| 4 | Infrastructure and operations | 19 (9 + 10) |
+| 5 | UX and accessibility | 11 (6 + 5) |
+| 6 | Data and database | 13 (6 + 7) |
+| 7 | AI and agentic systems | 25 (12 + 13) |
+| 8 | Financial and architectural | 12 (7 + 5) |
+| 9 | Reverse engineering and forensics | 12 (7 + 5) |
+| 10 | Compliance, governance, and release | 9 (0 + 9) |
+
+A release is signed off when every test required for its risk profile is PASS or N/A with a reason, and any FAIL or BLOCKED is accepted in writing by a named owner with a fix date. The skill package holds the full catalogue (`references/test-catalogue.md`) and the sign-off checklist (`templates/signoff-checklist.md`). The most commonly skipped high-impact tests are leaked secrets, rate limiting, and payment verification; the catalogue gives step-by-step procedures for each.
 
 ## Findings and evidence
 

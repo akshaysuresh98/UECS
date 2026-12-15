@@ -19,7 +19,7 @@ Use for any app whose code was largely written by an AI tool (Lovable, Bolt, v0,
 
 ## Audit order
 
-Run the P0 rows first; they are the failures that most often expose every user's data at once.
+Run the P0 rows first; they are the failures that most often expose every user's data at once. For the three checks people most often ask about, use the step-by-step procedures in the security tests: [leaked API keys (SEC-08)](tests-security.md#sec-08-leaked-api-keys-and-secrets), [rate limiting (SEC-12)](tests-security.md#sec-12-rate-limiting), and [fake payments (SEC-13)](tests-security.md#sec-13-fake-payments). For a full release sign-off rather than an audit, continue with the [test catalogue](test-catalogue.md).
 
 ## Check table
 

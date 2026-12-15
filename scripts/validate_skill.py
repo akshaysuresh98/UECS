@@ -11,6 +11,12 @@ REQUIRED = ["SKILL.md", "UECS-STANDARD.md", "agents/openai.yaml",
 "references/ai-agents.md", "references/ai-built-apps.md", "references/automation-workflows.md",
 "references/reverse-engineering.md", "references/source-register.md",
 "templates/assessment.md", "templates/threat-model.md", "templates/source-audit.md",
+"templates/signoff-checklist.md", "references/test-catalogue.md",
+"references/tests-core.md", "references/tests-security.md",
+"references/tests-performance-reliability.md", "references/tests-infrastructure-operations.md",
+"references/tests-ux-accessibility.md", "references/tests-data.md", "references/tests-ai-agents.md",
+"references/tests-cost-architecture.md", "references/tests-reverse-engineering.md",
+"references/tests-governance-release.md", "scripts/build_signoff.py",
 "scripts/package_skill.py", "evals/cases.jsonl", "evals/rubric.md", "evals/results.md"]
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
@@ -77,11 +83,22 @@ def main():
             errors.append("eval IDs must be unique")
         if any(not all(k in c for k in ("id", "should_trigger", "prompt", "expected")) for c in cases):
             errors.append("eval case missing required fields")
+    # Test catalogue: unique IDs, valid Required values, all 74 original tests,
+    # and a sign-off checklist generated from the current tables.
+    catalogue_ok = (root / "scripts/build_signoff.py").is_file()
+    if catalogue_ok:
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(root / "scripts"))
+        import build_signoff
+        cat_errors = build_signoff.problems(root)
+        errors.extend(cat_errors)
+        tests = sum(len(t) for _, _, t in build_signoff.parse(root)) if not cat_errors else 0
     if errors:
         print("UECS validation: FAIL")
         print("\n".join("- " + e for e in errors))
         return 1
-    print(f"UECS validation: PASS ({len(REQUIRED)} files, local links, source register, {len(cases)} eval cases)")
+    print(f"UECS validation: PASS ({len(REQUIRED)} files, local links, source register, "
+          f"{tests} catalogue tests in sync with sign-off, {len(cases)} eval cases)")
     return 0
 
 if __name__ == "__main__":
