@@ -13,7 +13,15 @@ def main():
     if not skill.is_dir() or skill == output.parent or skill in output.parents:
         raise SystemExit("Invalid skill/output path")
     output.parent.mkdir(parents=True, exist_ok=True)
-    paths = sorted(p for p in skill.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    # Skip hidden paths (.git, .github, .DS_Store) and caches so a packaged
+    # git checkout does not ship repo metadata; README.md is for GitHub
+    # readers, not the agent, so it stays out of the skill bundle.
+    def keep(p):
+        rel = p.relative_to(skill)
+        return (p.is_file() and "__pycache__" not in rel.parts
+                and not any(part.startswith(".") for part in rel.parts)
+                and rel.as_posix() != "README.md")
+    paths = sorted(p for p in skill.rglob("*") if keep(p))
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as zf:
         for path in paths:
             name = f"{skill.name}/{path.relative_to(skill).as_posix()}"

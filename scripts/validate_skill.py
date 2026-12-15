@@ -30,6 +30,18 @@ def main():
                 errors.append("skill name must match folder name")
             if not desc:
                 errors.append("skill description missing")
+            # Agent Skills spec limits: name 1-64 chars, no leading/trailing/double
+            # hyphens; description 1-1024 chars; no XML tags in either.
+            if name and (len(name.group(1)) > 64 or name.group(1).startswith("-")
+                         or name.group(1).endswith("-") or "--" in name.group(1)):
+                errors.append("skill name breaks spec (<=64 chars, no edge/double hyphens)")
+            desc_line = re.search(r"(?m)^description:\s*(.+)$", front)
+            if desc_line and len(desc_line.group(1).strip()) > 1024:
+                errors.append("skill description exceeds 1024 characters")
+            if re.search(r"<[A-Za-z/][^>]*>", front):
+                errors.append("frontmatter must not contain XML tags")
+            if len(text.splitlines()) > 500:
+                errors.append("SKILL.md exceeds 500 lines; move detail to references/")
     ui = root / "agents/openai.yaml"
     if ui.is_file():
         body = ui.read_text(encoding="utf-8")
