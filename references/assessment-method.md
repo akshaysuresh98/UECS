@@ -26,6 +26,8 @@ Observed means directly seen in an authorized system. Documented means stated by
 
 No discovered issue is not evidence for PASS.
 
+Close every report with one or two lines on what was skipped or not checked and any risk the reader must know.
+
 ## Findings and gates
 
 Record ID, component, evidence, impact, likelihood, priority, recommendation, owner if known, and status.

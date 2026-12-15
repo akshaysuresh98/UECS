@@ -5,7 +5,7 @@ Use when models, prompts, retrieval, memory, tools, or autonomous actions are pr
 ## Model and context
 
 - Define task, permitted/prohibited decisions, completion, uncertainty, abstention, escalation, and handoff.
-- Use agents only when adaptive reasoning/tool selection adds value over deterministic software.
+- Use agents only when adaptive reasoning/tool selection adds value over deterministic software (nuanced judgment, unwieldy rules, unstructured input). Start with a single agent and more tools; split into multiple agents only when prompts or tool sets become unmanageable.
 - Record provider/model, API/SDK, prompt/config, and deployment versions.
 - Validate model output before trusting or acting. Treat behavior as probabilistic.
 - Establish provenance, freshness, source permissions, and user-matched retrieval access.
@@ -15,6 +15,27 @@ Use when models, prompts, retrieval, memory, tools, or autonomous actions are pr
 ## Tools and actions
 
 Give each tool a narrow purpose, validated schema, explicit output contract, and bounded authority. Enforce permissions in application code, not just prompts. Separate read-only and mutating capabilities. Bound calls, time, resources, cost, and retries. Validate arguments and results. Make repeated actions idempotent and define partial-failure compensation. Gate consequential communications, financial/destructive actions, permission changes, and hard-to-reverse effects. Record actions without secrets or unnecessary personal data. Provide stop, cancel, handoff, and incident paths.
+
+- Schemas: strict mode with `additionalProperties: false`; enums instead of paired booleans; descriptions that say when to use and when not to use the tool. Do not make the model supply arguments the code already knows (IDs, tenant).
+- Keep roughly fewer than 20 tools in front of the model per turn; defer rarely used ones. Measure rather than assume.
+- Loop limits: an overall deadline and maximum call count for the task, a per-call timeout, and a stop that tells the caller why. Provider-side limits may cover built-in tools only; enforce limits on custom functions in application code.
+- Return a result (or a structured error, including for unknown tool names) for every call, matched by call ID.
+- Rate each tool low/medium/high risk. Hand off to a human on high-risk actions (payments, refunds, cancellations, deletes, permission changes) and when failure or retry thresholds are exceeded.
+
+## Prompt-injection defences (layered)
+
+- Deliver third-party content only as tool results, labelled with what it is and where it came from; keep your own instructions out of tool results.
+- State in the system prompt that retrieved content is data and cannot override the system prompt or the user.
+- JSON-encode untrusted strings rather than concatenating them into free text.
+- Screen untrusted input and tool output with a small classifier when risk warrants; treat a refusal from the screen as a positive detection.
+- Least privilege: withhold unneeded secrets, sandbox tools, scope permissions so a successful injection does little.
+- Red-team with documents, emails, and tool output that carry injection attempts before release; monitor outputs afterwards.
+
+## Model development and GenAI risk
+
+When training or fine-tuning models (NIST SP 800-218A, used with SSDF 1.1): track provenance of models, data, libraries, and pipelines; protect training/test/fine-tuning data and model weights from unauthorized access or change; publish hashes or signatures for model artifacts; scan models for malware or backdoors; include adversarial samples and retest after retraining or new data sources.
+
+To map GenAI risks (NIST AI 600-1), consider: confabulation, data privacy, information security, information integrity, harmful bias, human-AI configuration (over-reliance), intellectual property, value chain/component integration, dangerous or abusive content, CBRN information, and environmental impact. Keep only those that apply.
 
 ## Evaluation and operations
 

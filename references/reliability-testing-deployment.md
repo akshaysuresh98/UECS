@@ -14,4 +14,4 @@ Use logs, metrics, traces, health checks, and audit records that help diagnosis 
 
 ## Deployment readiness
 
-Use repeatable builds, separate environments/credentials, and verify dependencies/artifact provenance proportional to risk. Sequence schema and code for compatibility. Stage risky changes. Define and test rollback/forward-fix criteria. Obtain required release authority before production changes. Verify post-release health and user outcomes; never claim deployment success without evidence.
+Use repeatable builds, separate environments/credentials, and verify dependencies/artifact provenance proportional to risk. Sequence schema and code for compatibility. Stage risky changes. Define and test rollback/forward-fix criteria. To undo commits already shared, use `git revert` (a new commit) rather than `git reset`, which rewrites history and can discard work. Obtain required release authority before production changes. Verify post-release health and user outcomes; never claim deployment success without evidence.
