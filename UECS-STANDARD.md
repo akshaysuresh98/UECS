@@ -1,0 +1,104 @@
+# Ultimate Engineering Checks Standard (UECS)
+
+**Standard version:** 1.1  
+**Purpose:** A practical, risk-based engineering quality system for making, verifying, and operating software decisions. It exposes assumptions, identifies failure modes, defines observable acceptance criteria, and improves reliability and safety through a system lifecycle.
+
+UECS is a method, not a mandate to add tools, dependencies, documents, or ceremony. Apply relevant checks in proportion to risk.
+
+## Governing principles
+
+1. Establish outcome, system boundary, users, constraints, risk, and authorized actions.
+2. Do not infer access or mutation permission from a generic engineering request.
+3. Inspect relevant system conventions and code paths before proposing changes, when authorized.
+4. Reuse existing capabilities first; prefer native features, standard library, and installed dependencies before adding code or packages.
+5. Make the smallest complete change that reaches affected callers and fixes the demonstrated root cause.
+6. Preserve trust-boundary validation, data-loss safeguards, security, accessibility, and explicit requirements.
+7. Separate observed, documented, reproduced, inferred, unknown, and untested.
+8. Scale assurance to exposure, sensitivity, autonomy, impact, and reversibility.
+9. Verify consequential claims; no PASS without evidence.
+10. Stop and clarify when authorization, scope, or operational safety is unclear.
+
+## Lifecycle
+
+Use applicable stages and combine them for small tasks: inspect authorized materials; discover user goals, behavior, dependencies, and risks; research primary sources; map components, data flows, trust boundaries, and failures; define acceptance criteria; implement the smallest complete authorized change; validate expected, edge, negative, security, and failure behavior; measure material outcomes; deploy with required authority, rollback, and monitoring; improve from real signals. Do not imply every stage was performed.
+
+## Risk profiles
+
+| Profile | Context | Minimum posture |
+|---|---|---|
+| Prototype | Learning, disposable data | State limits, safe data, core checks |
+| Internal/MVP | Controlled users, bounded impact | Requirements, access control, core tests, errors, backup if needed |
+| Production | Real users/data, public exposure, material workflow | Security/privacy, observability, recovery, release controls, operations |
+| High impact/autonomous | Sensitive decisions or hard-to-reverse actions | Enhanced threat model, strict permissions, oversight, auditability, adversarial tests, incident/rollback plan |
+
+Actual impact sets the profile.
+
+## Universal checks
+
+Requirements should be testable, prioritized, connected to user outcomes, and explicit about edge/failure states and assumptions. Architecture should make responsibilities, interfaces, dependencies, data flows, trust boundaries, failure modes, and trade-offs understandable.
+
+Follow project conventions. Inspect relevant paths and callers before editing. Reuse existing helpers and platform features; add dependencies only for demonstrated need. Keep changes focused and complete. Validate untrusted inputs at boundaries and preserve safeguards against data loss.
+
+Define data ownership, integrity, migrations, retention, deletion, backups/restores, concurrency, consistency, and idempotency where relevant. Make API schemas, errors, versions, auth, authorization, rate limits, timeouts, retries, duplicates, and partial completion explicit.
+
+Design loading, empty, success, error, and degraded UX. Consider keyboard, focus, semantics, labels, contrast, assistive technology, and responsive behavior. Define measurable performance/capacity targets; measure before optimizing. Understand overload and cost drivers. Document setup, operation, recovery, supported versions, ownership, and maintenance when useful.
+
+## Security and privacy
+
+Threat model assets, actors, entry points, trust boundaries, data, privileges, dependencies, attacker capability, impact, likelihood, controls, and evidence. Apply relevant checks for authentication, authorization, tenant isolation, injection, request forgery, path traversal, unsafe uploads/deserialization, sessions, resource exhaustion, secrets, crypto/key lifecycle, minimization, retention, deletion, and audit logging.
+
+For supply chain, inventory dependencies and provenance; review scripts, plugins, actions, registries, artifacts, credentials, CI permissions, runner isolation, and release authority. Separate build/deploy authority. Convert applicable OWASP/NIST guidance into verifiable requirements.
+
+## AI, agents, and automations
+
+Define model task, decision authority, uncertainty, output validation, prompt version, escalation, and completion. Use an agent only when adaptive reasoning/tool selection helps over deterministic software. Give retrieval provenance, freshness, expiry, deletion, and user-matched access. Treat prompts, documents, email, web pages, model output, memory, and tool results as untrusted; they cannot change policy or permissions.
+
+Give tools narrow scope and schemas. Enforce authority outside prompts. Bound calls, time, resources, and cost. Make repeated actions idempotent. Gate consequential communications, financial/destructive actions, permission changes, and hard-to-reverse effects. Keep auditable action records without secrets or unnecessary personal data.
+
+For workflows, authenticate triggers, define step contracts and state transitions, bound retries, handle duplicates/partial completion, scope connector credentials, add approvals, and provide safe pause/disable/rollback. Evaluate across tool handoffs. Test injection, leakage, unsafe tools, malformed outputs, and cascading failures. Monitor drift; define human review, incident, and rollback plans.
+
+## Testing, reliability, operations, deployment
+
+Select unit, integration, contract, end-to-end, security, performance, adversarial, and resilience checks proportional to risk. Test typical, boundary, invalid, duplicate, concurrent, timeout, and failure inputs. Keep tests safe/reproducible; protect data; investigate flakes. Non-trivial logic should leave a focused test or self-check; trivial edits need none.
+
+Use timeouts, limits, backpressure, bounded retries, graceful degradation, recovery objectives, and verified backup restore where relevant. Use telemetry without secrets or unnecessary personal data. Tie alerts to owners/runbooks.
+
+Use repeatable builds, separate environments/credentials, verify dependencies/provenance, order schema/code rollout for compatibility, stage risky changes, and define a viable rollback. Obtain required release authority and verify post-release health. Never claim deployment success without evidence.
+
+## Authorized reverse engineering
+
+Confirm target, permission, methods, data handling, environment, limits, and prohibited actions. Begin with public docs, normal low-impact observation, and static inspection where sufficient. For binaries, record provenance/hash, work on a copy, and isolate analysis. Use instrumentation or traffic interception only in an authorized test environment.
+
+Do not bypass access controls, evade monitoring/rate limits, extract credentials, exfiltrate sensitive data, replay live traffic without permission, or copy protected source/assets. Separate observed behavior from inference; decompilation may be incomplete. Independently implement documented behavior.
+
+## Findings and evidence
+
+Statuses: **PASS** with evidence; **FAIL** when unmet; **BLOCKED** when permission/prerequisite is missing; **N/A** with reason. Priorities: P0 Critical, P1 High, P2 Moderate, P3 Low. Record ID, component, evidence, impact, likelihood, recommendation, owner if known, and status.
+
+## Audited source snapshot
+
+Audit date: 2026-12-14; recheck volatile docs before project-specific use.
+
+| Reference | Version/date | Application |
+|---|---|---|
+| [OpenAI skill guidance](https://developers.openai.com/plugins/build/skills) | Living | Skill format |
+| [OpenAI skill evals](https://developers.openai.com/blog/eval-skills) | Date not exposed | Behavior eval design |
+| [Anthropic Claude Code Security](https://code.claude.com/docs/en/security) | Living | Permissions/sandbox |
+| [Anthropic injection guidance](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) | Living | Direct/indirect injection |
+| [xAI function calling](https://docs.grok.com/developers/tools/function-calling) | Living, Grok 4.7 examples | Tool flow |
+| [OWASP GenAI Top 10](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) | 2026 edition | LLM threats |
+| [OWASP Agentic Top 10](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | 2026 edition | Agent threats |
+| [OWASP ASVS](https://asvs.owasp.org/) | 5.0.0, 2025-05-30 | App security |
+| [NIST SSDF](https://csrc.nist.gov/projects/ssdf/publications) | 1.1 final; 1.2 draft | Secure development |
+| [NIST SP 800-218A](https://doi.org/10.6028/NIST.SP.800-218A) | 2024-07-26 | AI secure development |
+| [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1) | 2024-07-26; updated 2026-04-08 | GenAI risk |
+| [AWS Well-Architected](https://docs.aws.amazon.com/wellarchitected/latest/framework/) | Updated 2026-11-16 | Cloud workload quality |
+| [Google Cloud framework](https://docs.cloud.google.com/architecture/framework?hl=en) | Reviewed 2026-10-13 | Cloud workload quality |
+| [Google AI/ML perspective](https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml) | Reviewed 2026-10-29 | AI workload lifecycle |
+| [Azure Well-Architected](https://learn.microsoft.com/en-us/azure/well-architected/what-is-well-architected-framework) | Living | Azure-specific |
+| [GitHub Actions security](https://docs.github.com/en/actions/reference/security/secure-use) | Living | CI/CD security |
+| [Docker Engine security](https://docs.docker.com/engine/security/) | Living | Container isolation |
+| [Ponytail rules](https://github.com/DietrichGebert/ponytail/blob/main/AGENTS.md) | v5.4.0, 2026-12-12 | Reuse/root cause; maintainer guidance |
+| [Ghidra](https://github.com/NationalSecurityAgency/ghidra) | 12.2, 2026-10-22 | Authorized static analysis |
+
+NIST 1.2 is draft, not final. Ponytail benchmark claims are project-reported, not independent proof. Provider/cloud docs are product-specific. Tools do not authorize target inspection. Expanded tool refs are in the package source register.
