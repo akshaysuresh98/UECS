@@ -6,13 +6,16 @@ Apply checks relevant to the task and record evidence plus a verification method
 
 - Users, jobs, outcomes, testable requirements, priorities, journeys, failure states, assumptions, exclusions, and acceptance criteria are clear.
 - Responsibilities, interfaces, dependencies, data flows, trust boundaries, failure modes, and trade-offs are understandable.
-- Complexity is justified by actual needs.
+- Complexity is justified by actual needs. Skip unrequested features, options, and flexibility, and name what was skipped.
+- Trade-offs across security, reliability, cost, performance, and operations are stated, not hidden; prioritize by business criticality and defer the rest explicitly.
 
 ## Code, data, integrations
 
 - Follow project conventions; inspect relevant paths and callers before changing behavior.
 - Prefer existing helpers, native features, standard library, then installed dependencies. Add packages only for demonstrated need.
-- Keep changes focused and complete, including callers and regression coverage.
+- Keep changes focused and complete, including callers, tests, fixtures, config, and exports the change reaches.
+- Moved or merged code keeps its error handling and validation. Between options of equal size, pick the one that handles edge cases correctly.
+- Mark a known shortcut with a one-line comment: `shortcut: <the limit>, <when to upgrade>`.
 - Validate at boundaries; preserve error handling that prevents data loss.
 - Define data ownership, integrity, migrations, retention, deletion, backup/restore, concurrency, consistency, and idempotency as relevant.
 - Make API contracts, errors, versions, authentication, authorization, limits, timeouts, bounded retries, duplicates, and partial completion explicit.

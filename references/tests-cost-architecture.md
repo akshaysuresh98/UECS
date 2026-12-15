@@ -1,0 +1,18 @@
+# 8. Financial and architectural tests
+
+Is the system affordable to run, sized for what is coming, and built so it can be changed safely? Required values are explained in the [test catalogue](test-catalogue.md).
+
+| ID | Test | Proves | How to run | Pass evidence | Required |
+|---|---|---|---|---|---|
+| COST-01 | Infrastructure cost testing | Running cost is known, attributed, and within budget at current and expected scale | Pull the cloud bill by service and tag; estimate cost at 2x and 10x users; find idle and oversized resources | Cost breakdown and forecast vs budget | MVP+ |
+| COST-02 | API cost testing | Third-party and AI API spend per user and per action is known and capped | Measure calls and cost per key action; check spend limits and alerts at each provider; test what happens when a limit is hit | Cost per action; caps set | MVP+ if paid APIs |
+| COST-03 | Resource utilisation testing | CPU, memory, storage, and connections are used efficiently, without waste or starvation | Review utilisation under normal and peak load; right-size | Utilisation report and right-sizing actions | Prod+ |
+| COST-04 | Architecture fitness testing | The architecture still meets its key qualities (for example latency, isolation, modularity) as it changes | Write fitness functions: automated checks for dependency rules, layering, latency budgets, and coupling; run them in CI | Fitness checks passing in CI | Prod+ for systems expected to grow |
+| COST-05 | Technical debt assessment | Known shortcuts are listed, sized, and planned, and none block safety or scale | Review code hotspots, TODOs, workarounds, missing tests, and outdated patterns; rate impact and effort | Debt register with priorities | MVP+ |
+| COST-06 | Dependency risk assessment | Each library, service, and vendor relied on is maintained, secure, licensed suitably, and replaceable | List dependencies; check maintenance activity, known vulnerabilities, OpenSSF Scorecard, licence, and single-maintainer risk | Dependency risk list | MVP+ |
+| COST-07 | Capacity planning | The system has headroom for forecast growth, with lead time to add capacity | Combine growth forecast with breakpoint results (PERF-11); check quotas and limits at providers | Capacity plan with triggers for scaling | Prod+ |
+| COST-08 | Unit economics check (added) | Cost to serve each customer or transaction is below the revenue it brings, including AI, payment fees, and support | Divide total running cost by active users or transactions; compare with price | Cost per unit vs revenue per unit | Prod+ if paid product |
+| COST-09 | Budget, quota, and cost anomaly alerts (added) | A runaway bill (leaked key, bot traffic, loop) is caught within hours, not at month end | Set budgets and anomaly alerts at cloud and API providers; trigger a test alert | Alert configuration and test | MVP+ |
+| COST-10 | Vendor lock-in and exit plan (added) | Data and service can be moved if a vendor fails, changes terms, or raises prices | Check data export, standard formats, and how much code depends on vendor-only features | Exit notes per critical vendor | Prod+ |
+| COST-11 | Maintainability and code quality metrics (added) | Code is modular, readable, testable, and changeable (ISO/IEC 25010 maintainability) | Measure complexity, duplication, test coverage of critical paths, and module boundaries with static tools | Metrics with thresholds and trend | MVP+ |
+| COST-12 | Single point of failure and bus factor review (added) | No one component, account, or person can stop the business alone | List components without redundancy, accounts owned by one person, and knowledge held by one person | SPOF list with mitigations | Prod+ |

@@ -27,4 +27,6 @@ Do not bypass access controls, evade monitoring/rate limits, extract credentials
 | Workflow | Traces and synthetic inputs |
 | Open source | Public docs/source within authorized scope |
 
+Tool-specific cautions: analyse untrusted binaries in an isolated VM; install an interception CA (mitmproxy) only on test devices and remove it afterwards; captures (Wireshark, mitmproxy) can hold credentials and personal data, so sanitize before sharing; decompiler output (JADX, Ghidra) is approximate.
+
 Evidence labels: Observed, Documented, Reproduced, Inferred, Unknown, Not tested. Decompilation can be incomplete. Choose only needed tools: Ghidra, JADX, Playwright, mitmproxy, Wireshark, or Frida; check current versions/advisories. Do not install the whole list.
