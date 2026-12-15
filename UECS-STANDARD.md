@@ -67,6 +67,10 @@ Use timeouts, limits, backpressure, bounded retries, graceful degradation, recov
 
 Use repeatable builds, separate environments/credentials, verify dependencies/provenance, order schema/code rollout for compatibility, stage risky changes, and define a viable rollback. Obtain required release authority and verify post-release health. Never claim deployment success without evidence.
 
+## AI-built and vibe-coded apps
+
+Treat code written largely by AI tools as unverified input. Audit P0 areas first: secret keys in the frontend or git history; database access rules (Supabase RLS on every exposed table, no open Firebase rules); authorization enforced on the server per object, not only in the UI; payments computed and verified server-side. Then check storage privacy, input handling, that every dependency really exists (AI tools invent package names), rate and spending limits on paid APIs, AI features against injection, debug leftovers, headers, personal data, code health, and recovery. Test with your own test accounts in staging; never use a leaked key or real users' data to prove a finding.
+
 ## Authorized reverse engineering
 
 Confirm target, permission, methods, data handling, environment, limits, and prohibited actions. Begin with public docs, normal low-impact observation, and static inspection where sufficient. For binaries, record provenance/hash, work on a copy, and isolate analysis. Use instrumentation or traffic interception only in an authorized test environment.
