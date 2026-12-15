@@ -2,7 +2,7 @@
 
 UECS is an agent skill that gives Claude, Codex, and other skill-aware agents one consistent way to review, build, and ship engineering work. It makes the agent establish scope and risk first, pick only the checks that risk calls for, and report results backed by evidence, with clear PASS, FAIL, BLOCKED, or N/A statuses.
 
-It covers software and APIs, infrastructure and CI/CD, AI agents and LLM features, automations and webhooks, and authorized reverse engineering.
+It covers software and APIs, infrastructure and CI/CD, AI agents and LLM features, automations and webhooks, and authorized reverse engineering. It applies the same way to hand-written apps and to apps built with AI coding tools or vibe-coded (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex and similar), which get their own audit checklist.
 
 ## Why use it
 
@@ -16,6 +16,18 @@ Without a standard, agents tend to:
 - claim a deploy worked without checking.
 
 UECS turns each of these into a rule with a named correct behavior, and ends every response with what was skipped and any risk you should know.
+
+## Auditing AI-built and vibe-coded apps
+
+Apps written mostly by AI often work in the demo while access control is wrong underneath. `references/ai-built-apps.md` is a 15-row audit table the agent runs P0-first:
+
+| Priority | Checks |
+|---|---|
+| P0 first | Secret keys in the frontend or git history; Supabase RLS / Firebase rules; authorization enforced on the server, not just hidden buttons; login and reset flows; server-side prices and verified payment webhooks |
+| Then | Private storage, server-side input validation, packages that really exist (AI tools invent names attackers can register), rate and spending limits on paid APIs, prompt injection in AI features |
+| Finally | Debug leftovers, security headers and CORS, personal data, duplicated or dead code from regenerations, backups and rollback |
+
+Testing uses your own test accounts in staging. A leaked key is reported for rotation, never used, and real users' data is never read to prove a finding. Fixes come back as instructions you can paste into the AI tool that built the app, with what to re-test.
 
 ## How it works
 
@@ -67,6 +79,7 @@ uecs/
 │   ├── security.md              #   Threat modelling, auth, secrets, supply chain, CI/CD, containers
 │   ├── reliability-testing-deployment.md  # Tests, resilience, observability, release, rollback
 │   ├── ai-agents.md             #   Models, tools, loop limits, prompt-injection defences, GenAI risk
+│   ├── ai-built-apps.md         #   Audit checklist for AI-generated and vibe-coded apps
 │   ├── automation-workflows.md  #   Webhooks, jobs, integrations, idempotency, approvals
 │   ├── reverse-engineering.md   #   Authorized discovery and compatibility work
 │   └── source-register.md       #   Every source, its version/date, and what it was used for
@@ -113,6 +126,8 @@ The agent picks UECS up automatically when a request matches its description. Yo
 
 | You ask | What UECS does |
 |---|---|
+| "I built my SaaS with Lovable and Supabase. Audit it before customers see it." | Confirms it's your app and a staging copy, then runs the AI-built app checks: secrets in the bundle, RLS on every table, server-side auth, payments. |
+| "Cursor added a package I've never heard of. Anything to check?" | Verifies the package exists and is the intended one before it's trusted. |
 | "Use UECS to assess this service for production readiness." | Sets scope and risk profile, loads assessment, security, and reliability modules, returns findings with statuses and blockers. |
 | "We're launching a SaaS API. What blocks release?" | Treats it as a Production review; checks API authorization, limits, observability, rollback; lists P0/P1 blockers first. |
 | "The same malformed webhook breaks three consumers. Patch all three." | Traces callers and fixes the shared boundary once instead of three symptom patches. |
@@ -153,11 +168,11 @@ python3 scripts/validate_skill.py .            # files, frontmatter limits, link
 python3 scripts/package_skill.py . dist/uecs.zip   # clean ZIP with one top-level uecs/ folder
 ```
 
-The validator checks structure only. Behavior is tested with `evals/cases.jsonl` (18 cases: explicit, implicit, contextual, incomplete-input, negative controls, and adversarial ones) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
+The validator checks structure only. Behavior is tested with `evals/cases.jsonl` (20 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, and AI-built app audits) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
 
 ## Keeping sources current
 
-`references/source-register.md` lists every standard and doc the skill draws on (OWASP, NIST, cloud frameworks, OpenAI and Anthropic skill and agent guidance, CI/CD and container security, reverse-engineering tools), with version, date, and what it was used for. Living docs change, so re-check versions before relying on them for a decision, update the register's audit date, and fill `templates/source-audit.md` for any new source.
+`references/source-register.md` lists every standard and doc the skill draws on (OWASP, NIST, cloud frameworks, OpenAI and Anthropic skill and agent guidance, CI/CD and container security, Supabase and Firebase access rules, research on AI-generated code, reverse-engineering tools), with version, date, and what it was used for. Living docs change, so re-check versions before relying on them for a decision, update the register's audit date, and fill `templates/source-audit.md` for any new source.
 
 ## Limits
 

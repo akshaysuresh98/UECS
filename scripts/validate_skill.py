@@ -8,7 +8,7 @@ from pathlib import Path
 REQUIRED = ["SKILL.md", "UECS-STANDARD.md", "agents/openai.yaml",
 "references/assessment-method.md", "references/universal-engineering.md",
 "references/security.md", "references/reliability-testing-deployment.md",
-"references/ai-agents.md", "references/automation-workflows.md",
+"references/ai-agents.md", "references/ai-built-apps.md", "references/automation-workflows.md",
 "references/reverse-engineering.md", "references/source-register.md",
 "templates/assessment.md", "templates/threat-model.md", "templates/source-audit.md",
 "scripts/package_skill.py", "evals/cases.jsonl", "evals/rubric.md", "evals/results.md"]
