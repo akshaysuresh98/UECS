@@ -9,6 +9,6 @@ For workflow engines, scheduled jobs, integrations, event handlers, RPA, and bus
 - Give connectors and identities minimum permissions. Bound runtime, payload, fan-out, calls, concurrency, and cost.
 - Make repeatable steps idempotent. Retry transient failures only with bounded backoff; distinguish permanent errors.
 - Record state/correlation IDs. Define compensation for partial completion; compensation may not undo external effects.
-- Protect secrets. Gate high-impact choices and provide safe pause, disable, or rollback.
+- Protect secrets. Require explicit approval before write or high-impact steps (payments, external messages, deletes) and provide safe pause, disable, or rollback.
 - Test replay, duplicate events, timeout, quota, provider outage, malformed input, permission denial, and cancellation.
 - Keep sanitized success/failure traces. Report untested steps and unauthorized external effects.
