@@ -1,4 +1,4 @@
-# UECS — Ultimate Engineering Checks Standard
+# UECS — Universal Engineering Checks Standard
 
 UECS is an agent skill that gives Claude, Codex, and other skill-aware agents one consistent way to review, build, and ship engineering work. It makes the agent establish scope and risk first, pick only the checks that risk calls for, and report results backed by evidence, with clear PASS, FAIL, BLOCKED, or N/A statuses.
 
