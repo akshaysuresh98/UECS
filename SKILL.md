@@ -5,7 +5,7 @@ metadata:
   version: "1.3"
 ---
 
-# UECS — Ultimate Engineering Checks Standard
+# UECS — Universal Engineering Checks Standard
 
 UECS is a decision method for engineering work: establish scope and risk, pick only the checks that risk calls for, and report what the evidence shows. It is not a mandate to add tools, documents, dependencies, or ceremony.
 

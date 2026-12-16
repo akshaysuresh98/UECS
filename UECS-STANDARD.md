@@ -1,4 +1,4 @@
-# Ultimate Engineering Checks Standard (UECS)
+# Universal Engineering Checks Standard (UECS)
 
 **Standard version:** 1.3  
 **Purpose:** A practical, risk-based engineering quality system for making, verifying, and operating software decisions. It exposes assumptions, identifies failure modes, defines observable acceptance criteria, and improves reliability and safety through a system lifecycle.
