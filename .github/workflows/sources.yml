@@ -1,0 +1,22 @@
+# Standards and links go out of date. This fails when the last audit is over 90 days old
+# or a cited page is gone. It is separate from CI so an outside site cannot block a change.
+name: Source register
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check audit age and links
+        run: python3 scripts/check_sources.py

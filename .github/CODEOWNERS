@@ -1,0 +1,4 @@
+# Changes that can run code or widen CI permissions ask the owner for review.
+/.github/  @akshaysuresh98
+/scripts/  @akshaysuresh98
+/SKILL.md  @akshaysuresh98

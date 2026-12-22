@@ -2,9 +2,9 @@
 
 UECS is an agent skill that gives Claude, Codex, and other skill-aware agents one consistent way to review, build, and ship engineering work. It makes the agent establish scope and risk first, pick only the checks that risk calls for, and report results backed by evidence, with clear PASS, FAIL, BLOCKED, or N/A statuses.
 
-It covers software, SaaS, and APIs, infrastructure and CI/CD, AI agents and LLM features, automations and webhooks, and authorized reverse engineering. It applies the same way to hand-written apps and to apps built with AI coding tools or vibe-coded (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex and similar), which get their own audit checklist.
+It covers software, SaaS, and APIs, infrastructure and CI/CD, AI agents, LLM features, and MCP servers, automations and webhooks, and authorized reverse engineering. It applies the same way to hand-written apps and to apps built with AI coding tools or vibe-coded (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex and similar), which get their own audit checklist.
 
-The idea behind it: no software is production-ready just because its features work. UECS checks functionality, security, performance, reliability, cost, user experience, data integrity, operations, AI behaviour, and recovery, and gives you a sign-off checklist to prove it.
+The idea behind it: no software is production-ready just because its features work. UECS checks functionality, security, performance, reliability, cost, user experience, data integrity, operations, AI behaviour, abuse, recovery, and launch readiness, and gives you a sign-off checklist to prove it.
 
 ## Why use it
 
@@ -21,32 +21,48 @@ UECS turns each of these into a rule with a named correct behavior, and ends eve
 
 ## The test catalogue
 
-UECS has 162 tests in ten categories. 74 are the original UECS list; 88 were added to fill gaps found by checking current standards (ISO/IEC 25010:2023, OWASP Top 10:2025, OWASP testing and API guides, WCAG 2.2, Google SRE practice, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
+UECS has 240 tests in twelve categories. 74 are the original UECS list; 166 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
 
 | # | Category | Tests | Examples of what was added |
 |---|---|---|---|
-| 1 | Core engineering | 21 | Smoke, contract, concurrency, idempotency, mutation, time zone and currency |
-| 2 | Security | 23 | Threat modelling, rate limiting, payment integrity, webhooks, multi-tenant isolation |
-| 3 | Performance and reliability | 17 | Breakpoint, Core Web Vitals, dependency timeouts, failover, slow networks |
-| 4 | Infrastructure and operations | 19 | Rollback, canary releases, certificate expiry, access review, audit logs |
-| 5 | UX and accessibility | 11 | Loading and error states, forms, onboarding, consent and dark patterns |
-| 6 | Data and database | 13 | Reconciliation with payment providers, deletion everywhere, data residency |
-| 7 | AI and agentic systems | 25 | Jailbreak red teaming, bias, data leakage, runaway loops, grader validation |
-| 8 | Financial and architectural | 12 | Unit economics, cost anomaly alerts, vendor exit plan, single points of failure |
+| 1 | Core engineering | 27 | Smoke, contract, concurrency, idempotency, bug bash, beta, backward compatibility |
+| 2 | Security | 41 | Rate limiting, payment integrity, tenant isolation, SSO, file upload, build pipeline, red team |
+| 3 | Performance and reliability | 22 | Breakpoint, Core Web Vitals, failover, overload, retry storms, poison messages |
+| 4 | Infrastructure and operations | 24 | Rollback, canary releases, access review, bad configuration files, ransomware recovery |
+| 5 | UX and accessibility | 12 | Loading and error states, forms, consent and dark patterns, public site check |
+| 6 | Data and database | 16 | Reconciliation with payment providers, deletion everywhere, privacy impact, A/B test validity |
+| 7 | AI and agentic systems | 34 | Jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, stop and undo |
+| 8 | Financial and architectural | 14 | Unit economics, cost anomaly alerts, billing accuracy, design review |
 | 9 | Reverse engineering and forensics | 12 | SBOM, signed release artifacts, forensic readiness, mobile package analysis |
-| 10 | Compliance, governance, and release | 9 | Legal compliance (DPDP, GDPR, PCI DSS), licences, safety, release sign-off |
+| 10 | Compliance, governance, and release | 14 | Legal compliance (DPDP, GDPR, PCI DSS), breach notice deadlines, AI inventory, sign-off |
+| 11 | Abuse, fraud, and user safety | 15 | Fake accounts, account takeover, SMS pumping, card testing, harassment, child safety |
+| 12 | Launch readiness | 9 | Go/no-go rule, rehearsal, live settings check, off-switch drill, post-launch watch |
 
 Every test lists what it proves, how to run it, what counts as pass evidence, and which risk profile requires it. Not every project needs every test: a prototype needs a handful, a payments product in production needs most of them.
 
-Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 162 tests with columns for status, evidence, and owner.
+Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 240 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
+
+### Before you launch
+
+`references/tests-launch.md` starts with a stop-ship list. Do not launch while any of these is true:
+
+- a secret key is exposed, or one user can reach another user's data,
+- paid access is granted without a verified payment,
+- untrusted content can make the AI act, or an agent runs without limits,
+- a legal duty is not met, or a vulnerability known to be under attack is reachable,
+- no restore or rollback has been tried, or paid calls have no cap,
+- nobody is on watch, a risky feature has no off-switch, or a required test has no evidence.
+
+It also shows which tests belong at which gate, from design to the week after launch, so the work does not pile up in launch week.
 
 ### The top tests, step by step
 
-Three checks catch the failures that hurt fastest, so they have full procedures in `references/tests-security.md`:
+These checks catch the failures that hurt fastest, so they have full procedures in `references/tests-security.md`, and in `references/tests-ai-agents.md` for MCP:
 
 - **Leaked API keys (SEC-08):** find secret keys in the frontend bundle, repo history, mobile builds, and logs; check which framework prefixes ship to the browser; rotate before anything else.
 - **Rate limiting (SEC-12):** burst-test login, sign-up, OTP, password reset, and paid API endpoints; confirm 429 responses with no side effect, and spend caps at providers.
 - **Fake payments (SEC-13):** confirm access is granted only after server-side verification (Stripe webhook signatures, Razorpay HMAC checks), and test tampered prices, forged success calls, replayed webhooks, and races.
+- **MCP servers (AI-29):** accept only tokens issued for your server, never pass a client's token on, authorize every call for the user behind it, and treat tool descriptions and results as untrusted.
 
 ## Auditing AI-built and vibe-coded apps
 
@@ -104,6 +120,7 @@ uecs/
 ├── SKILL.md                     # Entry point: when to use, rules, workflow, routing, report contract
 ├── UECS-STANDARD.md             # The full standard as one human-readable document
 ├── README.md                    # This file (for people; not packaged into the skill)
+├── SECURITY.md                  # How to report a security problem (not packaged)
 ├── references/                  # Modules the agent loads on demand
 │   ├── assessment-method.md     #   Scope, risk profiles, evidence, statuses, priorities (always first)
 │   ├── universal-engineering.md #   Product, design, code, data, APIs, UX, accessibility, cost
@@ -113,19 +130,23 @@ uecs/
 │   ├── ai-built-apps.md         #   Audit checklist for AI-generated and vibe-coded apps
 │   ├── automation-workflows.md  #   Webhooks, jobs, integrations, idempotency, approvals
 │   ├── reverse-engineering.md   #   Authorized discovery and compatibility work
-│   ├── test-catalogue.md        #   Index of all 162 tests and how to use them
+│   ├── test-catalogue.md        #   Index of all 240 tests and how to use them
 │   ├── tests-*.md               #   One file per category: steps, pass evidence, when required
+│   ├── coverage-map.md          #   Which tests answer OWASP, CISA, ISO 25010 and others; what is not covered
 │   └── source-register.md       #   Every source, its version/date, and what it was used for
 ├── templates/                   # Optional fill-in documents
 │   ├── assessment.md
 │   ├── threat-model.md
 │   ├── source-audit.md
-│   └── signoff-checklist.md     #   All 162 tests with status, evidence, owner (generated)
+│   └── signoff-checklist.md     #   All 240 tests with status, evidence, owner (generated)
 ├── evals/                       # Behavior test cases, rubric, and recorded results
-├── scripts/
-│   ├── validate_skill.py        # Structure and spec checks (no dependencies)
-│   ├── build_signoff.py         # Rebuilds the sign-off checklist from the test files
-│   └── package_skill.py         # Builds a clean uecs.zip
+├── scripts/                     # Python standard library only
+│   ├── validate_skill.py        #   Checks structure, links, headings, counts, and test IDs
+│   ├── build_signoff.py         #   Rebuilds the sign-off checklist from the test files
+│   ├── package_skill.py         #   Builds a clean uecs.zip
+│   └── check_sources.py         #   Opens every link in the source register; flags an old audit
+├── tests/                       # Tests for the scripts (not packaged)
+├── .github/                     # CI, weekly source check, Dependabot (not packaged)
 └── agents/openai.yaml           # Display name and default prompt for Codex / ChatGPT
 ```
 
@@ -147,11 +168,11 @@ git clone https://github.com/akshaysuresh98/uecs ~/.claude/skills/uecs
 python3 scripts/package_skill.py . dist/uecs.zip
 ```
 
-**Codex**: put the folder in `~/.codex/skills/uecs` for personal use, or commit it to the repository so teammates get it.
+**Codex**: put the folder in `~/.agents/skills/uecs` for personal use, or commit it to `.agents/skills/uecs` in a repository so teammates get it.
 
 **Claude API**: upload the ZIP through the `/v1/skills` endpoints and reference it in `container.skills`; skills there run in the code execution container without network access.
 
-Skills can make an agent run code, so review any skill before installing it, including this one.
+Skills can make an agent run code, so review any skill before installing it, including this one. To report a security problem in UECS, see [SECURITY.md](SECURITY.md).
 
 ## Use
 
@@ -163,6 +184,9 @@ The agent picks UECS up automatically when a request matches its description. Yo
 |---|---|
 | "I built my SaaS with Lovable and Supabase. Audit it before customers see it." | Confirms it's your app and a staging copy, then runs the AI-built app checks: secrets in the bundle, RLS on every table, server-side auth, payments. |
 | "Give me the full UECS sign-off for our app before launch." | Sets the risk profile, fills the sign-off checklist with every required test, and marks each PASS, FAIL, BLOCKED, or N/A with evidence. |
+| "We launch on Friday. What could stop us?" | Works through the stop-ship list first, then the launch tests that fit your risk profile, and asks who makes the go/no-go decision. |
+| "Anyone can sign up and gets free credits. How will people abuse it?" | Lists the abuse cases that apply, tests them with your own accounts, and suggests limits and a cap on losses. |
+| "We're building an MCP server for customers. What should we test?" | Follows the 12-step MCP procedure: tokens, per-user authorization, arguments, scopes, logs, and untrusted results. |
 | "Check my app for leaked API keys, rate limits, and fake payments." | Runs the three detailed procedures in the security tests and reports what it could prove. |
 | "Cursor added a package I've never heard of. Anything to check?" | Verifies the package exists and is the intended one before it's trusted. |
 | "Use UECS to assess this service for production readiness." | Sets scope and risk profile, loads assessment, security, and reliability modules, returns findings with statuses and blockers. |
@@ -201,20 +225,28 @@ Ask for a written artifact when you want one ("write this up as a threat model")
 ## Validate, test, and package
 
 ```bash
-python3 scripts/validate_skill.py .            # files, frontmatter limits, links, register, test catalogue, eval cases
 python3 scripts/build_signoff.py               # rebuild the sign-off checklist after editing any tests-*.md
-python3 scripts/package_skill.py . dist/uecs.zip   # clean ZIP with one top-level uecs/ folder
+python3 scripts/validate_skill.py .            # files, frontmatter, links, headings, counts, test IDs, sources, evals
+python3 -m unittest discover -s tests          # tests for the scripts themselves
+python3 scripts/package_skill.py . dist/uecs.zip   # ZIP with one top-level uecs/ folder; same bytes on any computer
+python3 scripts/check_sources.py               # needs internet: opens every cited link, flags an old audit
 ```
 
-The validator checks structure, and that the catalogue has unique test IDs, all 74 original tests, and a sign-off checklist that matches the test files. Behavior is tested with `evals/cases.jsonl` (20 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, and AI-built app audits) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
+On Windows, type `python` instead of `python3`. Everything uses the Python standard library (3.11 or newer).
+
+The validator reads the skill as data and never runs code from the folder it checks. It fails on a malformed or missing test row, a number in the documents that no longer matches the catalogue, a mention of a test that does not exist, a broken link or heading, or a source without a link. CI validates, tests, and packages the skill on Linux and Windows for every pull request, and checks the sources every week.
+
+Behavior is tested with `evals/cases.jsonl` (29 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, AI-built app audits, launch, abuse, and MCP) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
 
 ## Keeping sources current
 
-`references/source-register.md` lists every standard and doc the skill draws on (OWASP, NIST, cloud frameworks, OpenAI and Anthropic skill and agent guidance, CI/CD and container security, Supabase and Firebase access rules, research on AI-generated code, reverse-engineering tools), with version, date, and what it was used for. Living docs change, so re-check versions before relying on them for a decision, update the register's audit date, and fill `templates/source-audit.md` for any new source.
+`references/source-register.md` lists every standard and doc the skill draws on (OWASP, NIST, cloud frameworks, OpenAI and Anthropic skill and agent guidance, CI/CD and container security, Supabase and Firebase access rules, research on AI-generated code, reverse-engineering tools), with version, date, and what it was used for. Living docs change, so re-check versions before relying on them for a decision, update the register's audit date, and fill `templates/source-audit.md` for any new source. The weekly check fails when a link is dead or the last audit is over 90 days old. It cannot tell whether a version number is still right; a person has to read the page.
 
 ## Limits
 
 - UECS guides judgment; it does not certify compliance or prove a system is secure.
+- It does not cover embedded, medical, automotive, aviation, industrial control, or blockchain software. `references/coverage-map.md` names the standards for those.
+- Legal entries (GDPR, DPDP, EU AI Act, and others) are prompts to check, not legal advice.
 - Provider and cloud guidance is platform-specific.
 - Drafts (NIST SSDF 1.2, AI RMF 2.0) are not final standards.
 - Tool documentation never authorizes inspecting a target you do not own or have permission for.

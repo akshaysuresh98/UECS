@@ -8,6 +8,7 @@ Apply checks relevant to the task and record evidence plus a verification method
 - Responsibilities, interfaces, dependencies, data flows, trust boundaries, failure modes, and trade-offs are understandable.
 - Complexity is justified by actual needs. Skip unrequested features, options, and flexibility, and name what was skipped.
 - Trade-offs across security, reliability, cost, performance, and operations are stated, not hidden; prioritize by business criticality and defer the rest explicitly.
+- For a change that is hard to undo, write a short design note and have someone outside the work review it before the code is written (COST-14).
 
 ## Code, data, integrations
 
