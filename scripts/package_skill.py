@@ -1,39 +1,68 @@
 #!/usr/bin/env python3
-"""Create and verify a portable ZIP with one top-level skill folder."""
+"""Build the installable ZIP: one top folder named after the skill, holding only skill files.
+
+Usage: python3 scripts/package_skill.py <skill folder> <output.zip>
+"""
 import argparse
+import re
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
+
+# Only these are shipped. Notes, keys, dist/, tests/ and README.md stay out by default.
+TOP_FILES = ("SKILL.md", "UECS-STANDARD.md", "LICENSE")
+FOLDERS = ("agents", "evals", "references", "scripts", "templates")
+SUFFIXES = {".md", ".py", ".yaml", ".jsonl"}
+
+
+def collect(skill):
+    """Return (files to ship, files in the shipped folders that are left out)."""
+    found = [skill / name for name in TOP_FILES]
+    found += [p for folder in FOLDERS for p in (skill / folder).rglob("*") if "__pycache__" not in p.parts]
+    # Sort by text, because Windows ignores case when it sorts paths.
+    files = sorted((p for p in found if p.is_file()), key=lambda p: p.relative_to(skill).as_posix())
+    for path in files:
+        if not path.resolve().is_relative_to(skill):
+            raise SystemExit(f"Refusing to package a link to a file outside the skill: {path}")
+
+    def ships(path):
+        hidden = any(part.startswith(".") for part in path.relative_to(skill).parts)
+        return not hidden and (path.suffix in SUFFIXES or path.name == "LICENSE")
+
+    return [p for p in files if ships(p)], [p for p in files if not ships(p)]
+
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("skill_dir", type=Path)
     parser.add_argument("output_zip", type=Path)
     args = parser.parse_args()
     skill, output = args.skill_dir.resolve(), args.output_zip.resolve()
-    if not skill.is_dir() or skill == output.parent or skill in output.parents:
-        raise SystemExit("Invalid skill/output path")
+    if not (skill / "SKILL.md").is_file():
+        raise SystemExit(f"No SKILL.md in {skill}")
+    if output.suffix != ".zip" or any(output.is_relative_to(skill / f) for f in FOLDERS):
+        raise SystemExit("Output must be a .zip file outside the skill's own folders, for example dist/uecs.zip")
+    name = re.search(r"(?m)^name:\s*([a-z0-9-]+)\s*$", (skill / "SKILL.md").read_text(encoding="utf-8"))
+    if not name:
+        raise SystemExit("SKILL.md has no valid name")
+
+    shipped, skipped = collect(skill)
     output.parent.mkdir(parents=True, exist_ok=True)
-    # Skip hidden paths (.git, .github, .DS_Store) and caches so a packaged
-    # git checkout does not ship repo metadata; README.md is for GitHub
-    # readers, not the agent, so it stays out of the skill bundle.
-    def keep(p):
-        rel = p.relative_to(skill)
-        return (p.is_file() and "__pycache__" not in rel.parts
-                and not any(part.startswith(".") for part in rel.parts)
-                and rel.as_posix() != "README.md")
-    paths = sorted(p for p in skill.rglob("*") if keep(p))
-    with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as zf:
-        for path in paths:
-            name = f"{skill.name}/{path.relative_to(skill).as_posix()}"
-            info = ZipInfo(name, date_time=(2026, 12, 15, 0, 0, 0))
-            info.compress_type = ZIP_DEFLATED
+    # The same commit gives the same bytes on every computer, so anyone can rebuild the ZIP and
+    # compare hashes: fixed date, LF line endings, one host system, and no compression.
+    with ZipFile(output, "w", compression=ZIP_STORED) as zf:
+        for path in shipped:
+            info = ZipInfo(f"{name.group(1)}/{path.relative_to(skill).as_posix()}", date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.external_attr = 0o100644 << 16
-            zf.writestr(info, path.read_bytes())
+            zf.writestr(info, path.read_bytes().replace(b"\r\n", b"\n"))
     with ZipFile(output) as zf:
-        if zf.testzip() or any(not n.startswith(skill.name + "/") for n in zf.namelist()):
-            raise SystemExit("ZIP integrity or top-level folder check failed")
-    print(f"ZIP verified: {output} ({len(paths)} files)")
+        if zf.testzip():
+            raise SystemExit("ZIP integrity check failed")
+    for path in skipped:
+        print(f"Left out: {path.relative_to(skill).as_posix()}")
+    print(f"ZIP verified: {output} ({len(shipped)} files)")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

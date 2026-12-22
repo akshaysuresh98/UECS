@@ -17,4 +17,9 @@ Identify assets, actors, entry points, trust boundaries, sensitive data, privile
 - APIs: check object-level, property-level, and function-level authorization separately, plus resource consumption, sensitive business flows, SSRF, inventory of exposed versions, and unsafe consumption of third-party APIs (OWASP API Top 10, 2023).
 - Treat third-party skills, plugins, and MCP servers like installed software: review instructions, scripts, and network calls before use.
 - For AI, treat prompts/retrieval/tools/output/skills as untrusted; enforce permissions outside prompts and test prompt injection, exfiltration, excessive agency, memory, and inter-agent trust.
-- Define vulnerability intake, containment, communication, repair, verification, and recurrence prevention. Record gaps and accountable exceptions.
+- Plan for misuse as well as intrusion: for each feature, ask how someone could use it as designed to spam, scrape, defraud, or harm a person, then pick from the [abuse tests](tests-abuse-safety.md).
+- Limit what your own staff, support tools, and developer machines can reach; a phished employee or a persuaded support agent is a common way in (SEC-35, SEC-39).
+- Publish packages and releases through trusted publishing (short-lived OIDC credentials) rather than long-lived registry tokens (SEC-31).
+- Define vulnerability intake (a policy and `security.txt`), containment, communication, repair, verification, and recurrence prevention. After fixing a security bug, search for the same pattern elsewhere and add a guard (SEC-38). Record gaps and accountable exceptions.
+- Know your legal reporting deadlines before an incident (GOV-10). Since 2026-09-11, makers of products with digital elements sold in the EU must report exploited vulnerabilities and severe incidents, starting with a warning within 24 hours.
+- To check coverage against a named list (OWASP, CISA, Microsoft SDL), use the [coverage map](coverage-map.md).

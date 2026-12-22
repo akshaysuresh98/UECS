@@ -22,6 +22,15 @@ Give each tool a narrow purpose, validated schema, explicit output contract, and
 - Return a result (or a structured error, including for unknown tool names) for every call, matched by call ID.
 - Rate each tool low/medium/high risk. Hand off to a human on high-risk actions (payments, refunds, cancellations, deletes, permission changes) and when failure or retry thresholds are exceeded.
 
+## Identity, code execution, and connected tools
+
+- Give each agent its own short-lived credential, and never let it exceed the rights of the person it acts for. Log both the agent and the person (AI-27).
+- Run generated code, commands, and browsers in a sandbox without your secrets, host files, metadata service, or open internet access (AI-28).
+- An MCP server accepts only tokens issued for it, never forwards a client's token to another API, and authorizes every call for the user behind it. Clients approve each server, pin its version, and ask again when a tool's description changes. Full procedure: [AI-29](tests-ai-agents.md#ai-29-mcp-servers-and-connectors).
+- Avoid one agent that can read private data, read untrusted content, and send data out. If it needs all three, put a person's approval before anything leaves.
+- Check where models, datasets, skills, and plugins come from before loading them (AI-26).
+- Raise autonomy in steps, starting with shadow mode, each with a pass mark set in advance (AI-31). Test that stop works in the middle of a task and that changes can be undone (AI-30).
+
 ## Prompt-injection defences (layered)
 
 - Deliver third-party content only as tool results, labelled with what it is and where it came from; keep your own instructions out of tool results.
