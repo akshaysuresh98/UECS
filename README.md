@@ -119,6 +119,7 @@ Priorities: **P0** stop and contain, **P1** fix before production unless an owne
 uecs/
 ├── SKILL.md                     # Entry point: when to use, rules, workflow, routing, report contract
 ├── UECS-STANDARD.md             # The full standard as one human-readable document
+├── LICENSE                      # MIT
 ├── README.md                    # This file (for people; not packaged into the skill)
 ├── SECURITY.md                  # How to report a security problem (not packaged)
 ├── references/                  # Modules the agent loads on demand
@@ -250,3 +251,7 @@ Behavior is tested with `evals/cases.jsonl` (29 cases: explicit, implicit, conte
 - Provider and cloud guidance is platform-specific.
 - Drafts (NIST SSDF 1.2, AI RMF 2.0) are not final standards.
 - Tool documentation never authorizes inspecting a target you do not own or have permission for.
+
+## License
+
+UECS is open source under the [MIT License](LICENSE). You can use, change, and share it, including in commercial work, as long as you keep the copyright and license notice. It comes with no warranty.

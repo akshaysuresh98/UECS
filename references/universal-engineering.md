@@ -15,9 +15,9 @@ Apply checks relevant to the task and record evidence plus a verification method
 - Follow project conventions; inspect relevant paths and callers before changing behavior.
 - Prefer existing helpers, native features, standard library, then installed dependencies. Add packages only for demonstrated need.
 - Keep changes focused and complete, including callers, tests, fixtures, config, and exports the change reaches.
-- Moved or merged code keeps its error handling and validation. Between options of equal size, pick the one that handles edge cases correctly.
-- Mark a known shortcut with a one-line comment: `shortcut: <the limit>, <when to upgrade>`.
-- Validate at boundaries; preserve error handling that prevents data loss.
+- When you move or combine code, carry its checks and failure handling with it. If two solutions are about as long, choose the one that gets unusual inputs right.
+- If you take a shortcut on purpose, say so in a code comment: what it cannot handle, and what should trigger the proper version.
+- Validate at boundaries, and never remove the code that stops data from being lost when something fails.
 - Define data ownership, integrity, migrations, retention, deletion, backup/restore, concurrency, consistency, and idempotency as relevant.
 - Make API contracts, errors, versions, authentication, authorization, limits, timeouts, bounded retries, duplicates, and partial completion explicit.
 

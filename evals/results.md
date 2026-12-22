@@ -24,10 +24,10 @@
 
 | Check | Result for 1.4 |
 |---|---|
-| Script tests (`python3 -m unittest discover -s tests`) | PASS: 41 tests on Windows 11 (Python 3.14 and 3.15) and Ubuntu (Python 3.14). One symbolic-link test is skipped on Windows accounts that may not create links; it ran and passed on Ubuntu |
+| Script tests (`python3 -m unittest discover -s tests`) | PASS: 42 tests on Windows 11 (Python 3.14 and 3.15) and Ubuntu (Python 3.14). One symbolic-link test is skipped on Windows accounts that may not create links; it ran and passed on Ubuntu |
 | Do the tests catch broken code? | PASS: 16 rules were removed from the scripts one at a time in a scratch copy, and a test failed each time |
 | Validator | PASS: 240 test IDs including all 74 original tests, sign-off checklist in sync, links, headings, counts, and source register |
-| ZIP | PASS: 37 files under one `uecs/` folder; Windows and Ubuntu builds are byte-for-byte the same |
+| ZIP | PASS: 38 files under one `uecs/` folder; Windows and Ubuntu builds are byte-for-byte the same |
 | Source links | 116 links opened on 2026-12-22: none dead. The ISO/IEC 25010 page refuses scripts and was not re-read |
 
 These checks prove the package is consistent. They do not prove how a model behaves with it, and they are not an independent review or a certification.

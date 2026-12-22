@@ -1,6 +1,7 @@
 ---
 name: uecs
 description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, launch, and investigate software, SaaS, APIs, infrastructure, CI/CD, AI agents, LLM features, MCP servers, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a full test plan, launch checklist, or release sign-off; checks such as leaked API keys, rate limiting, fake payments, fake accounts, fraud, abuse, load, accessibility, backups, or AI evals; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, MCP security, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions, marketing copy, or one-line answers.
+license: MIT
 metadata:
   version: "1.4"
 ---
@@ -103,7 +104,7 @@ For an assessment, the report has these parts, in order:
 
 For an implementation: what changed, why (root cause), which callers it reached, what verification ran and its result.
 
-Every response ends with one or two lines naming what was skipped or not checked and any risk the user must know.
+End every response with a brief note: what you left out or could not check, and what that could mean for the user.
 
 ## Common mistakes
 

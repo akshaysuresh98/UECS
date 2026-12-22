@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True  # leave no __pycache__ behind in the skill
 import build_signoff  # noqa: E402  this script's own neighbour, never the checked folder's copy
 
 REQUIRED = [
-    "SKILL.md", "UECS-STANDARD.md", "agents/openai.yaml",
+    "SKILL.md", "UECS-STANDARD.md", "LICENSE", "agents/openai.yaml",
     "references/assessment-method.md", "references/universal-engineering.md",
     "references/security.md", "references/reliability-testing-deployment.md",
     "references/ai-agents.md", "references/ai-built-apps.md", "references/automation-workflows.md",

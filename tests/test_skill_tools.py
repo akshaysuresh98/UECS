@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 NOT_SHIPPED = ["README.md", "SECURITY.md"]
-PARTS = ["SKILL.md", "UECS-STANDARD.md", "agents", "references", "templates", "evals", "scripts", *NOT_SHIPPED]
+PARTS = ["SKILL.md", "UECS-STANDARD.md", "LICENSE", "agents", "references", "templates", "evals", "scripts", *NOT_SHIPPED]
 
 
 class SkillCopy(unittest.TestCase):
@@ -84,6 +84,10 @@ class ValidatorTests(SkillCopy):
             encoding="utf-8")
         self.run_script("validate_skill.py", target)
         self.assertFalse(marker.exists(), "code from the checked folder was executed")
+
+    def test_missing_licence_is_reported(self):
+        (self.root / "LICENSE").unlink()
+        self.assert_reported("missing file: LICENSE")
 
     def test_broken_heading_link_is_reported(self):
         self.edit("references/ai-built-apps.md", r"#sec-12-rate-limiting", "#no-such-heading")
