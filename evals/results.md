@@ -1,7 +1,7 @@
 # Evaluation and validation results
 
 - Revision: UECS 1.6
-- Date: 2026-12-24
+- Date: 2026-12-24, with the second field run added the same day
 - Behavior cases: 34 (30 from version 1.5, plus 4 added in 1.6)
 
 ## Behavior cases
@@ -37,7 +37,33 @@ What the run showed about UECS, and what changed because of it:
 | A skipped test had never been able to run, and the health check only asked for a list of skipped tests | CORE-26 now asks for each to run once |
 | Three problems were found by reading the code, not by a step: work that carries on after the caller leaves, an agent able to give its own approval, and erased data returning on a repeated request | Added to AI-29 and DATA-09 |
 
-Version 1.6 answers the last row with a method for reading code (SEC-42), learned from four public audit skills. **That method has not been tried on a real project yet.** To find out whether it helps, audit one codebase with version 1.5 and again with 1.6, in separate sessions, and compare the confirmed findings and false alarms.
+Version 1.6 answers the last row with a method for reading code (SEC-42), learned from four public audit skills.
+
+### Second run, with the code-reading guide
+
+A separate session followed the 1.6 guide on the same version of the same codebase. It wrote its leads down before it opened the first run's report.
+
+| Measure | First run (1.5) | Second run (1.6 guide) |
+|---|---|---|
+| Problems confirmed | 13 | 22, each by making it happen |
+| Found by this run only | 6 | 15 |
+| False alarms | Not recorded | 1 of 24 leads |
+
+The second run found six of the first run's 13 again, and part of a seventh. Three of those six prove little, because questions in the guide were written from them. It missed the other six: slow text handling, a test that never ran, a comparison that was too loose, a running cost, setup commands that fail, and a problem it noticed but did not write down.
+
+Most new problems came from the questions in step 3. Comparing the code with its promises found nothing new, but showed which findings broke one.
+
+So the two ways of working find different things, and neither replaces the other. This is one codebase, read by the same kind of agent that wrote the guide, and the effort spent on the two runs was not matched. CORE-11, already in 1.5, asks for null, negative, and wrong-type input, and would have found two of the 15 if it had been run in full.
+
+| Seen in the run | Change in 1.6 |
+|---|---|
+| Two missed problems had no question that leads to them | Step 3 asks how long outside input can keep the code busy, and whether a check looks at the whole value |
+| The text "false" and a null turned a safe default into a yes | Added to step 3 and CORE-11 |
+| A failed request kept half its changes, but only in the production setup | Step 3 asks about failing halfway, and step 6 says to prove findings in that setup |
+| One approval let a much larger run through | Step 3 asks whether the yes covers this much |
+| One shared function sat behind many ways in, so one missing check there reached them all | Step 1 says to read it first |
+| A problem was seen, not written down, and lost | Step 2 says to write each lead down |
+| Opening the earlier report first would have shown what to look for | Leads first, then the earlier report |
 
 ## Automated checks
 
