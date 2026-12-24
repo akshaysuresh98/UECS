@@ -8,6 +8,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 - AI security: OWASP LLM, Agentic, and MCP Top 10s, AISVS
 - Abuse: OWASP Automated Threats
 - Pipeline and programme: OWASP CI/CD Top 10, Microsoft SDL, CISA Secure by Design pledge
+- Open-source audit skills: vibe-security, slopsec, vibe-check, Trail of Bits
 - Launch, operations, and quality: Google launch checklist, AWS Well-Architected, ISO/IEC 25010
 - What UECS does not cover
 
@@ -88,7 +89,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 
 | Item | Tests |
 |---|---|
-| LLM01 Prompt Injection | AI-03 |
+| LLM01 Prompt Injection | AI-03, AI-35 |
 | LLM02 Sensitive Information Disclosure | AI-15 |
 | LLM03 Excessive Agency | AI-10, AI-27, AI-30 |
 | LLM04 Supply Chain | AI-26 |
@@ -106,7 +107,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 | ASI01 Agent Goal Hijack | AI-03, AI-09 |
 | ASI02 Tool Misuse and Exploitation | AI-08, AI-10 |
 | ASI03 Identity and Privilege Abuse | AI-27 |
-| ASI04 Agentic Supply Chain Vulnerabilities | AI-26, AI-29 |
+| ASI04 Agentic Supply Chain Vulnerabilities | AI-26, AI-29, AI-35 |
 | ASI05 Unexpected Code Execution | AI-28 |
 | ASI06 Memory and Context Poisoning | AI-20 |
 | ASI07 Insecure Inter-Agent Communication | AI-22 |
@@ -179,7 +180,7 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | 1 Insufficient Flow Control Mechanisms | SEC-31, CORE-20 |
 | 2 Inadequate Identity and Access Management | OPS-14, SEC-39 |
 | 3 Dependency Chain Abuse | SEC-09, COST-06 |
-| 4 Poisoned Pipeline Execution | SEC-31 |
+| 4 Poisoned Pipeline Execution | SEC-31, AI-35 |
 | 5 Insufficient Pipeline-Based Access Controls | SEC-31, OPS-14 |
 | 6 Insufficient Credential Hygiene | SEC-08, OPS-13 |
 | 7 Insecure System Configuration | SEC-17, OPS-03 |
@@ -197,7 +198,7 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | Cryptography standards | SEC-07, SEC-41 |
 | Software supply chain | SEC-09, RE-08, AI-26 |
 | Engineering environment | SEC-31, SEC-39 |
-| Security testing | SEC-01, SEC-02, SEC-19, CORE-14 |
+| Security testing | SEC-01, SEC-02, SEC-19, SEC-42, CORE-14 |
 | Operational platform security | SEC-32, OPS-03 |
 | Security monitoring and response | SEC-20, SEC-34, OPS-08 |
 | Security training | GOV-14 |
@@ -213,6 +214,43 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | Vulnerability disclosure policy | SEC-34 |
 | CVEs | SEC-34 |
 | Evidence of intrusions | SEC-20, RE-11 |
+
+## Open-source audit skills
+
+UECS was compared with four public audit skills on 2026-12-24. UECS uses its own words and copies none of their text or code. Links and licences are in the [source register](source-register.md).
+
+### vibe-security areas
+
+| Item | Tests |
+|---|---|
+| Secrets and environment variables | SEC-08, OPS-13 |
+| Database access control | SEC-04, SEC-23; row A2 of [AI-built apps](ai-built-apps.md) |
+| Authentication and authorization | SEC-03, SEC-04, SEC-14 |
+| Rate limiting and abuse prevention | SEC-12, COST-09, ABUSE-07 |
+| Payment security | SEC-13 |
+| Mobile security | SEC-22 |
+| AI and LLM integration | AI-03, AI-10, AI-12, AI-16 |
+| Deployment configuration | SEC-17, SEC-33, OPS-02 |
+| Data access and input validation | SEC-15, DATA-03 |
+
+slopsec (50 checks) and vibe-check (17 categories) cover the same ground, and their checks map to the tests above plus SEC-07, SEC-09, SEC-20, SEC-21, SEC-24, SEC-29, and OPS-04.
+
+### Trail of Bits skills that apply to web, SaaS, and AI apps
+
+| Item | Tests |
+|---|---|
+| audit-context-building | SEC-42 steps 1 and 2 |
+| spec-to-code-compliance | SEC-42 step 4; CORE-07 |
+| static-analysis | SEC-42 step 5; SEC-19 |
+| fp-check | SEC-42 step 6 |
+| variant-analysis | SEC-42 step 7; SEC-38 |
+| differential-review | [Reading a change](code-reading.md#reading-a-change-instead-of-a-whole-app); CORE-20 |
+| insecure-defaults, sharp-edges | OPS-02, SEC-21; SEC-42 step 3 |
+| agentic-actions-auditor | AI-35 |
+| supply-chain-risk-auditor | SEC-09, COST-06 |
+| mutation-testing, property-based-testing | CORE-14, CORE-15 |
+
+Use the originals for work UECS does not go into: C, C++, and Rust review, fuzzing setup, cryptographic timing, and smart contracts.
 
 ## Launch, operations, and quality
 
@@ -236,7 +274,7 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | Item | Tests |
 |---|---|
 | Operational excellence | OPS-01, OPS-08, OPS-16, OPS-19 |
-| Security | SEC-01 to SEC-41 as they apply |
+| Security | SEC-01 to SEC-42 as they apply |
 | Reliability | PERF-06 to PERF-10, PERF-15, OPS-04, OPS-05 |
 | Performance efficiency | PERF-01 to PERF-05, COST-03 |
 | Cost optimization | COST-01, COST-02, COST-08, COST-09 |
@@ -251,7 +289,7 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | Compatibility | CORE-06, CORE-10, CORE-24 |
 | Interaction capability | UX-01, UX-02, UX-05 |
 | Reliability | PERF-06, PERF-07, PERF-08 |
-| Security | SEC-01 to SEC-41 as they apply |
+| Security | SEC-01 to SEC-42 as they apply |
 | Maintainability | COST-05, COST-11, CORE-26, GOV-15 |
 | Flexibility | CORE-18, PERF-05, COST-10 |
 | Safety | GOV-07, LAUNCH-05, AI-30 |

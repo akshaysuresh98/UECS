@@ -3,7 +3,7 @@ name: uecs
 description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, launch, and investigate software, SaaS, APIs, infrastructure, CI/CD, AI agents, LLM features, MCP servers, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a full test plan, launch checklist, or release sign-off; checks such as leaked API keys, rate limiting, fake payments, fake accounts, fraud, abuse, load, accessibility, backups, or AI evals; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, MCP security, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions, marketing copy, or one-line answers.
 license: MIT
 metadata:
-  version: "1.5"
+  version: "1.6"
 ---
 
 # UECS — Universal Engineering Checks Standard
@@ -75,8 +75,9 @@ Read only the modules the task needs. Each is one level deep from this file.
 |---|---|
 | Any assessment (always first) | [assessment method](references/assessment-method.md) |
 | App built with AI tools or vibe-coded | [AI-built apps](references/ai-built-apps.md), then the modules it points to |
+| You have the source code; is this finding real; where else is this bug; which scanner to use | [reading the code](references/code-reading.md): map, follow, question, prove, repeat |
 | Launch, first release, or "what blocks us?" | [launch tests](references/tests-launch.md): stop-ship list first, then which tests belong at which gate |
-| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 243 tests in 12 categories, each with steps, pass evidence, and when it is required |
+| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 245 tests in 12 categories, each with steps, pass evidence, and when it is required |
 | Open sign-up, payments, free tiers, messaging, or user content that people could misuse | [abuse, fraud, and safety tests](references/tests-abuse-safety.md) |
 | Leaked API keys, rate limiting, fake payments | [top tests with detailed steps](references/tests-security.md#detailed-steps-for-the-top-tests) |
 | Product, design, code, data, APIs, UX, accessibility, cost | [universal checks](references/universal-engineering.md) |
@@ -114,6 +115,8 @@ End every response with a brief note: what you left out or could not check, and 
 | Calling it production-ready because the features work | Check the risk profile's required tests across all categories in the test catalogue. |
 | Treating a launch as one more deploy | Clear the stop-ship list, test the off-switches, and name who says go. |
 | Testing only for break-ins | Also test misuse of features that work as designed: fake accounts, fraud, spam, scraping. |
+| Calling the code secure because a scanner came back clean | A clean scan passes that scan only. Read the risky paths too (SEC-42). |
+| Copying scanner hits into the report | A hit is a lead. Trace it and try to prove it wrong first. |
 | Running every check on a small change | Pick checks by risk profile; say which were skipped and why. |
 | Patching the symptom in each consumer | Trace callers; fix the shared root cause once. |
 | Adding a package for a few lines | Check codebase, standard library, then installed dependencies. |

@@ -1,6 +1,6 @@
 # Universal Engineering Checks Standard (UECS)
 
-**Standard version:** 1.5  
+**Standard version:** 1.6  
 **Purpose:** A practical, risk-based engineering quality system for making, verifying, and operating software decisions. It exposes assumptions, identifies failure modes, defines observable acceptance criteria, and improves reliability and safety through a system lifecycle.
 
 UECS is a method, not a mandate to add tools, dependencies, documents, or ceremony. Apply relevant checks in proportion to risk.
@@ -53,6 +53,10 @@ Threat model assets, actors, entry points, trust boundaries, data, privileges, d
 
 For supply chain, inventory dependencies and provenance; review scripts, plugins, actions, registries, artifacts, credentials, CI permissions, runner isolation, and release authority. Separate build/deploy authority. Convert applicable OWASP/NIST guidance into verifiable requirements.
 
+## Reading the code
+
+Tests and scanners look for known mistakes; reading finds the rest. When the source is available, map every way in and the line that checks each one, follow the risky paths through the functions they call, and list what the code relies on that nothing checks. Compare the code with its public promises. Use scanners for breadth: a clean scan passes that scan only, and a hit is a lead until it has been traced. Try to prove each finding wrong before reporting it, keep severity apart from confidence, and search the whole codebase for the same mistake. Name the code that nobody read.
+
 ## AI, agents, and automations
 
 Define model task, decision authority, uncertainty, output validation, prompt version, escalation, and completion. Use an agent only when adaptive reasoning/tool selection helps over deterministic software. Give retrieval provenance, freshness, expiry, deletion, and user-matched access. Treat prompts, documents, email, web pages, model output, memory, and tool results as untrusted; they cannot change policy or permissions.
@@ -91,17 +95,17 @@ Do not bypass access controls, evade monitoring/rate limits, extract credentials
 
 ## Test catalogue and sign-off
 
-UECS defines 243 named tests in twelve categories. 74 come from the original UECS list; 169 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
+UECS defines 245 named tests in twelve categories. 74 come from the original UECS list; 171 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
 
 | # | Category | Tests (original + added) |
 |---|---|---|
 | 1 | Core engineering | 27 (7 + 20) |
-| 2 | Security | 41 (10 + 31) |
+| 2 | Security | 42 (10 + 32) |
 | 3 | Performance and reliability | 23 (10 + 13) |
 | 4 | Infrastructure and operations | 24 (9 + 15) |
 | 5 | UX and accessibility | 13 (6 + 7) |
 | 6 | Data and database | 16 (6 + 10) |
-| 7 | AI and agentic systems | 34 (12 + 22) |
+| 7 | AI and agentic systems | 35 (12 + 23) |
 | 8 | Financial and architectural | 14 (7 + 7) |
 | 9 | Reverse engineering and forensics | 12 (7 + 5) |
 | 10 | Compliance, governance, and release | 15 (0 + 15) |
@@ -143,6 +147,8 @@ Audit date: 2026-12-22; recheck volatile docs before project-specific use.
 | [Google Cloud framework](https://docs.cloud.google.com/architecture/framework?hl=en) | Reviewed 2026-10-13 | Cloud workload quality |
 | [Google AI/ML perspective](https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml) | Reviewed 2026-10-29 | AI workload lifecycle |
 | [Azure Well-Architected](https://learn.microsoft.com/en-us/azure/well-architected/what-is-well-architected-framework) | Living | Azure-specific |
+| [Trail of Bits skills](https://github.com/trailofbits/skills) | Commit c8b8821, 2026-12-10 | Code reading and finding checks; ideas only, no text copied |
+| [vibe-security skill](https://github.com/raroque/vibe-security-skill) | Commit 850938f, 2026-03-15 | AI-built app checks; ideas only |
 | [GitHub Actions security](https://docs.github.com/en/actions/reference/security/secure-use) | Living | CI/CD security |
 | [Docker Engine security](https://docs.docker.com/engine/security/) | Living | Container isolation |
 | [Ponytail rules](https://github.com/DietrichGebert/ponytail/blob/main/AGENTS.md) | v5.4.0, 2026-12-12 | Reuse/root cause; maintainer guidance |
