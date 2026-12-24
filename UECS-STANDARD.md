@@ -112,7 +112,7 @@ A release is signed off when every test required for its risk profile is PASS or
 
 ## Findings and evidence
 
-Statuses: **PASS** with evidence; **FAIL** when unmet; **BLOCKED** when permission/prerequisite is missing; **N/A** with reason. Priorities: P0 Critical, P1 High, P2 Moderate, P3 Low. Record ID, component, evidence, impact, likelihood, recommendation, owner if known, and status.
+Statuses: **PASS** with evidence; **FAIL** when unmet; **BLOCKED** when permission/prerequisite is missing; **NOT TESTED** when required but not run; **N/A** with reason. Priorities: P0 Critical, P1 High, P2 Moderate, P3 Low. Record ID, component, evidence, impact, likelihood, recommendation, owner if known, and status.
 
 ## Audited source snapshot
 

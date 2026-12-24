@@ -40,10 +40,10 @@ Below the required profile a test is optional. Running it is fine; skipping it n
 ## How to use
 
 1. Set the risk profile and scope first. If something is about to launch, clear the [stop-ship list](tests-launch.md#stop-ship-list) before anything else.
-2. For a full sign-off, copy [the sign-off checklist](../templates/signoff-checklist.md) and give every test a status: PASS with evidence, FAIL, BLOCKED with what is missing, or N/A with the reason.
+2. For a full sign-off, run `python3 scripts/build_signoff.py --profile mvp` (or `prototype`, `production`, `high`). It prints the checklist with only the rows that profile can require. Without Python, copy [the full checklist](../templates/signoff-checklist.md) and delete the other rows. Give every test a status: PASS with evidence, FAIL, BLOCKED with what is missing, NOT TESTED, or N/A with the reason.
 3. For a single change or a focused review, open only the categories the change touches and run the required tests there.
 4. Run tests that can harm data, money, or availability (load, stress, chaos, penetration, abuse, restore) only in an authorized environment, never against production unless the owner has approved the exact test and window.
-5. A required test with no result is not a PASS. Report it as Not tested in the unknowns section.
+5. A required test with no result is not a PASS. Mark it NOT TESTED and list it with the unknowns.
 6. Release only when every required test is PASS or N/A, or an accountable owner has accepted the failure in writing ([GOV-09](tests-governance-release.md)). Nobody can accept items 1 to 6 of the stop-ship list.
 
 ## Top tests for any app that has users, payments, or paid APIs

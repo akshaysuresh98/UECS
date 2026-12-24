@@ -1,6 +1,6 @@
 # UECS — Universal Engineering Checks Standard
 
-UECS is an agent skill that gives Claude, Codex, and other skill-aware agents one consistent way to review, build, and ship engineering work. It makes the agent establish scope and risk first, pick only the checks that risk calls for, and report results backed by evidence, with clear PASS, FAIL, BLOCKED, or N/A statuses.
+UECS is an agent skill that gives Claude, Codex, and other skill-aware agents one consistent way to review, build, and ship engineering work. It makes the agent establish scope and risk first, pick only the checks that risk calls for, and report results backed by evidence, with clear PASS, FAIL, BLOCKED, NOT TESTED, or N/A statuses.
 
 It covers software, SaaS, and APIs, infrastructure and CI/CD, AI agents, LLM features, and MCP servers, automations and webhooks, and authorized reverse engineering. It applies the same way to hand-written apps and to apps built with AI coding tools or vibe-coded (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex and similar), which get their own audit checklist.
 
@@ -109,7 +109,7 @@ The skill loads in three levels, so it costs almost nothing until it is needed:
 | Unknown | Not enough evidence |
 | Not tested | Deliberately or practically not examined |
 
-Statuses: **PASS** (met, with evidence), **FAIL** (not met), **BLOCKED** (permission or prerequisite missing), **N/A** (not applicable, with a reason). Finding no issue is never a PASS.
+Statuses: **PASS** (met, with evidence), **FAIL** (not met), **BLOCKED** (permission or prerequisite missing), **NOT TESTED** (required but not run), **N/A** (not applicable, with a reason). Finding no issue is never a PASS.
 
 Priorities: **P0** stop and contain, **P1** fix before production unless an owner accepts it in writing, **P2** plan a fix, **P3** backlog.
 
@@ -184,7 +184,7 @@ The agent picks UECS up automatically when a request matches its description. Yo
 | You ask | What UECS does |
 |---|---|
 | "I built my SaaS with Lovable and Supabase. Audit it before customers see it." | Confirms it's your app and a staging copy, then runs the AI-built app checks: secrets in the bundle, RLS on every table, server-side auth, payments. |
-| "Give me the full UECS sign-off for our app before launch." | Sets the risk profile, fills the sign-off checklist with every required test, and marks each PASS, FAIL, BLOCKED, or N/A with evidence. |
+| "Give me the full UECS sign-off for our app before launch." | Sets the risk profile, fills the sign-off checklist with every required test, and marks each PASS, FAIL, BLOCKED, NOT TESTED, or N/A with evidence. |
 | "We launch on Friday. What could stop us?" | Works through the stop-ship list first, then the launch tests that fit your risk profile, and asks who makes the go/no-go decision. |
 | "Anyone can sign up and gets free credits. How will people abuse it?" | Lists the abuse cases that apply, tests them with your own accounts, and suggests limits and a cap on losses. |
 | "We're building an MCP server for customers. What should we test?" | Follows the 12-step MCP procedure: tokens, per-user authorization, arguments, scopes, logs, and untrusted results. |
@@ -227,6 +227,7 @@ Ask for a written artifact when you want one ("write this up as a threat model")
 
 ```bash
 python3 scripts/build_signoff.py               # rebuild the sign-off checklist after editing any tests-*.md
+python3 scripts/build_signoff.py --profile mvp # print a checklist with only the tests that profile can require
 python3 scripts/validate_skill.py .            # files, frontmatter, links, headings, counts, test IDs, sources, evals
 python3 -m unittest discover -s tests          # tests for the scripts themselves
 python3 scripts/package_skill.py . dist/uecs.zip   # ZIP with one top-level uecs/ folder; same bytes on any computer

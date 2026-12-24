@@ -17,11 +17,11 @@ Covers all 243 UECS tests: 74 from the original list and 169 added (marked +). S
 
 ## How to fill it in
 
-1. Pick the risk profile. A test is required when its Required value covers that profile (All < MVP+ < Prod+ < High) or its condition applies. Delete the rows that are not required.
+1. Pick the risk profile. A test is required when its Required value covers that profile (All < MVP+ < Prod+ < High) or its condition applies. Delete the rows that are not required; `build_signoff.py --profile` prints a copy that leaves out the ones your profile never needs.
 2. Clear the stop-ship list in [tests-launch.md](../references/tests-launch.md#stop-ship-list) first.
-3. For every required test, set Status to PASS, FAIL, BLOCKED, or N/A. N/A needs a reason.
+3. For every required test, set Status to PASS, FAIL, BLOCKED, NOT TESTED, or N/A. N/A needs a reason.
 4. Evidence must be something another person can check: a command and its output, a report, a link, a screenshot, or a dated record. A claim is not evidence.
-5. Any FAIL or BLOCKED on a required test blocks sign-off unless the owner accepts it in Residual risks below, with a fix date. Items 1 to 6 of the stop-ship list cannot be accepted.
+5. Any FAIL, BLOCKED, or NOT TESTED on a required test blocks sign-off unless the owner accepts it in Residual risks below, with a fix date. Items 1 to 6 of the stop-ship list cannot be accepted.
 6. In the closing line, say which optional tests were left out.
 
 ## 1. Core engineering tests

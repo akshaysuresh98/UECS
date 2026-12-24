@@ -195,6 +195,26 @@ class CatalogueTests(SkillCopy):
         self.rebuild()
         self.assertEqual(self.run_script("validate_skill.py", ".").returncode, 0)
 
+    def test_profile_prints_only_the_tests_it_can_require(self):
+        before = (self.root / "templates/signoff-checklist.md").read_bytes()
+        ids = {}
+        for profile in ("prototype", "mvp", "production", "high"):
+            result = self.run_script("build_signoff.py", "--profile", profile)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("](../", result.stdout)
+            ids[profile] = set(re.findall(r"(?m)^\| ([A-Z]+-\d\d) \|", result.stdout))
+        self.assertTrue(ids["prototype"] < ids["mvp"] < ids["production"] < ids["high"])
+        self.assertIn("SEC-08", ids["prototype"])       # All
+        self.assertIn("GOV-15", ids["mvp"])             # MVP+
+        self.assertIn("LAUNCH-05", ids["mvp"])          # Prod+, but MVP+ on a condition
+        self.assertNotIn("PERF-01", ids["mvp"])         # Prod+
+        self.assertNotIn("CORE-15", ids["production"])  # High
+        self.assertEqual(before, (self.root / "templates/signoff-checklist.md").read_bytes())
+
+    def test_unknown_profile_is_refused(self):
+        for args in (["--profile", "tiny"], ["--profile"]):
+            self.assertEqual(self.run_script("build_signoff.py", *args).returncode, 1)
+
     def test_failed_rebuild_leaves_the_checklist_untouched(self):
         checklist = self.root / "templates/signoff-checklist.md"
         before = checklist.read_bytes()

@@ -1,12 +1,12 @@
 # Evaluation and validation results
 
-- Revision: UECS 1.4
-- Date: 2026-12-23
-- Behavior cases: 29 (24 from version 1.3, plus 5 added in 1.4)
+- Revision: UECS 1.5
+- Date: 2026-12-24
+- Behavior cases: 30 (29 from version 1.4, plus 1 added in 1.5)
 
 ## Behavior cases
 
-**No case has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Version 1.4 changed the description, the routing table, and the test catalogue, so run all 29 cases before relying on automatic skill selection or on how an agent behaves with this skill.
+**None of these cases has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Versions 1.4 and 1.5 changed the description, the routing table, or the test catalogue, so run all 30 cases before relying on automatic skill selection or on how an agent behaves with this skill.
 
 | Area | Cases | Result |
 |---|---|---|
@@ -19,15 +19,31 @@
 | Added in 1.2 | Contextual trigger, incomplete input, adjacent negative control, CI privileged trigger, two AI-built app audits | NOT RUN |
 | Added in 1.3 | Full sign-off, top three tests, "features work so we're ready", AI agent test plan | NOT RUN |
 | Added in 1.4 | Launch gate, open sign-up abuse, MCP server review, exploited vulnerability with EU customers, negative control for launch copy | NOT RUN |
+| Added in 1.5 | Marketing site: AI search and image weight | NOT RUN |
+
+## Field run, 2026-12-24
+
+An agent (Claude) followed version 1.5 to audit one private codebase, on a local copy, with the Internal/MVP profile. This is one run by the same agent that edited the skill, told by name to use it, with no run without the skill to compare against. It says nothing about whether the skill triggers by itself, or how other agents behave.
+
+What the run showed about UECS, and what changed because of it:
+
+| Seen in the run | Change in 1.5 |
+|---|---|
+| A required test that nobody ran had no status of its own, though two files asked for one | NOT TESTED is now a status, and a half-run test is split instead of called "partial" |
+| The profile was unclear for a product that is built but not live | Name today's profile and the next release's, and say when each finding must be fixed |
+| Nothing said to read an earlier audit first, so old and new findings would have been mixed | Label findings New or Known; do not carry an old PASS forward |
+| Cutting the 243-row checklist to one profile was handwork | `build_signoff.py --profile mvp` prints it |
+| A skipped test had never been able to run, and the health check only asked for a list of skipped tests | CORE-26 now asks for each to run once |
+| Three problems were found by reading the code, not by a step: work that carries on after the caller leaves, an agent able to give its own approval, and erased data returning on a repeated request | Added to AI-29 and DATA-09 |
 
 ## Automated checks
 
-| Check | Result for 1.4 |
+| Check | Result for 1.5 |
 |---|---|
-| Script tests (`python3 -m unittest discover -s tests`) | PASS: 42 tests on Windows 11 (Python 3.14 and 3.15) and Ubuntu (Python 3.14). One symbolic-link test is skipped on Windows accounts that may not create links; it ran and passed on Ubuntu |
-| Do the tests catch broken code? | PASS: 16 rules were removed from the scripts one at a time in a scratch copy, and a test failed each time |
-| Validator | PASS: 240 test IDs including all 74 original tests, sign-off checklist in sync, links, headings, counts, and source register |
-| ZIP | PASS: 38 files under one `uecs/` folder; Windows and Ubuntu builds are byte-for-byte the same |
-| Source links | 116 links opened on 2026-12-22: none dead. The ISO/IEC 25010 page refuses scripts and was not re-read |
+| Script tests (`python3 -m unittest discover -s tests`) | PASS: 44 tests on Linux (Python 3.13). CI runs them on Windows and Ubuntu for each pull request |
+| Do the tests catch broken code? | PASS for 1.4: 16 rules were removed from the scripts one at a time in a scratch copy, and a test failed each time. Not repeated for 1.5 |
+| Validator | PASS: 243 test IDs including all 74 original tests, sign-off checklist in sync, links, headings, counts, and source register |
+| ZIP | PASS: 38 files under one `uecs/` folder |
+| Source links | 116 links opened on 2026-12-22: none dead. The ISO/IEC 25010 page refuses scripts and was not re-read. The 7 links added in 1.5 were read on 2026-12-24 |
 
 These checks prove the package is consistent. They do not prove how a model behaves with it, and they are not an independent review or a certification.
