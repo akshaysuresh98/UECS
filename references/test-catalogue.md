@@ -10,14 +10,14 @@ UECS principle: no software is production-ready just because its features work. 
 |---|---|---|---|
 | 1 | Core engineering | [tests-core.md](tests-core.md) | CORE-01 to CORE-27 |
 | 2 | Security | [tests-security.md](tests-security.md) | SEC-01 to SEC-41, plus detailed steps for leaked keys, rate limits, fake payments |
-| 3 | Performance and reliability | [tests-performance-reliability.md](tests-performance-reliability.md) | PERF-01 to PERF-22 |
+| 3 | Performance and reliability | [tests-performance-reliability.md](tests-performance-reliability.md) | PERF-01 to PERF-23 |
 | 4 | Infrastructure and operations | [tests-infrastructure-operations.md](tests-infrastructure-operations.md) | OPS-01 to OPS-24 |
-| 5 | User experience and accessibility | [tests-ux-accessibility.md](tests-ux-accessibility.md) | UX-01 to UX-12 |
+| 5 | User experience and accessibility | [tests-ux-accessibility.md](tests-ux-accessibility.md) | UX-01 to UX-13 |
 | 6 | Data and database | [tests-data.md](tests-data.md) | DATA-01 to DATA-16 |
 | 7 | AI and agentic systems | [tests-ai-agents.md](tests-ai-agents.md) | AI-01 to AI-34, plus detailed steps for MCP servers |
 | 8 | Financial and architectural | [tests-cost-architecture.md](tests-cost-architecture.md) | COST-01 to COST-14 |
 | 9 | Reverse engineering and forensics | [tests-reverse-engineering.md](tests-reverse-engineering.md) | RE-01 to RE-12 |
-| 10 | Compliance, governance, and release | [tests-governance-release.md](tests-governance-release.md) | GOV-01 to GOV-14 |
+| 10 | Compliance, governance, and release | [tests-governance-release.md](tests-governance-release.md) | GOV-01 to GOV-15 |
 | 11 | Abuse, fraud, and user safety | [tests-abuse-safety.md](tests-abuse-safety.md) | ABUSE-01 to ABUSE-15 |
 | 12 | Launch readiness | [tests-launch.md](tests-launch.md) | LAUNCH-01 to LAUNCH-09, plus the stop-ship list and launch gates |
 
@@ -40,10 +40,10 @@ Below the required profile a test is optional. Running it is fine; skipping it n
 ## How to use
 
 1. Set the risk profile and scope first. If something is about to launch, clear the [stop-ship list](tests-launch.md#stop-ship-list) before anything else.
-2. For a full sign-off, copy [the sign-off checklist](../templates/signoff-checklist.md) and give every test a status: PASS with evidence, FAIL, BLOCKED with what is missing, or N/A with the reason.
+2. For a full sign-off, run `python3 scripts/build_signoff.py --profile mvp` (or `prototype`, `production`, `high`). It prints the checklist with only the rows that profile can require. Without Python, copy [the full checklist](../templates/signoff-checklist.md) and delete the other rows. Give every test a status: PASS with evidence, FAIL, BLOCKED with what is missing, NOT TESTED, or N/A with the reason.
 3. For a single change or a focused review, open only the categories the change touches and run the required tests there.
 4. Run tests that can harm data, money, or availability (load, stress, chaos, penetration, abuse, restore) only in an authorized environment, never against production unless the owner has approved the exact test and window.
-5. A required test with no result is not a PASS. Report it as Not tested in the unknowns section.
+5. A required test with no result is not a PASS. Mark it NOT TESTED and list it with the unknowns.
 6. Release only when every required test is PASS or N/A, or an accountable owner has accepted the failure in writing ([GOV-09](tests-governance-release.md)). Nobody can accept items 1 to 6 of the stop-ship list.
 
 ## Top tests for any app that has users, payments, or paid APIs

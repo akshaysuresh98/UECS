@@ -1,6 +1,6 @@
 # Universal Engineering Checks Standard (UECS)
 
-**Standard version:** 1.4  
+**Standard version:** 1.5  
 **Purpose:** A practical, risk-based engineering quality system for making, verifying, and operating software decisions. It exposes assumptions, identifies failure modes, defines observable acceptance criteria, and improves reliability and safety through a system lifecycle.
 
 UECS is a method, not a mandate to add tools, dependencies, documents, or ceremony. Apply relevant checks in proportion to risk.
@@ -91,20 +91,20 @@ Do not bypass access controls, evade monitoring/rate limits, extract credentials
 
 ## Test catalogue and sign-off
 
-UECS defines 240 named tests in twelve categories. 74 come from the original UECS list; 166 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
+UECS defines 243 named tests in twelve categories. 74 come from the original UECS list; 169 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
 
 | # | Category | Tests (original + added) |
 |---|---|---|
 | 1 | Core engineering | 27 (7 + 20) |
 | 2 | Security | 41 (10 + 31) |
-| 3 | Performance and reliability | 22 (10 + 12) |
+| 3 | Performance and reliability | 23 (10 + 13) |
 | 4 | Infrastructure and operations | 24 (9 + 15) |
-| 5 | UX and accessibility | 12 (6 + 6) |
+| 5 | UX and accessibility | 13 (6 + 7) |
 | 6 | Data and database | 16 (6 + 10) |
 | 7 | AI and agentic systems | 34 (12 + 22) |
 | 8 | Financial and architectural | 14 (7 + 7) |
 | 9 | Reverse engineering and forensics | 12 (7 + 5) |
-| 10 | Compliance, governance, and release | 14 (0 + 14) |
+| 10 | Compliance, governance, and release | 15 (0 + 15) |
 | 11 | Abuse, fraud, and user safety | 15 (0 + 15) |
 | 12 | Launch readiness | 9 (0 + 9) |
 
@@ -112,7 +112,7 @@ A release is signed off when every test required for its risk profile is PASS or
 
 ## Findings and evidence
 
-Statuses: **PASS** with evidence; **FAIL** when unmet; **BLOCKED** when permission/prerequisite is missing; **N/A** with reason. Priorities: P0 Critical, P1 High, P2 Moderate, P3 Low. Record ID, component, evidence, impact, likelihood, recommendation, owner if known, and status.
+Statuses: **PASS** with evidence; **FAIL** when unmet; **BLOCKED** when permission/prerequisite is missing; **NOT TESTED** when required but not run; **N/A** with reason. Priorities: P0 Critical, P1 High, P2 Moderate, P3 Low. Record ID, component, evidence, impact, likelihood, recommendation, owner if known, and status.
 
 ## Audited source snapshot
 

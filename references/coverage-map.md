@@ -247,12 +247,12 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 | Item | Tests |
 |---|---|
 | Functional suitability | CORE-01, CORE-07 |
-| Performance efficiency | PERF-01, PERF-13, COST-03 |
+| Performance efficiency | PERF-01, PERF-13, PERF-23, COST-03 |
 | Compatibility | CORE-06, CORE-10, CORE-24 |
 | Interaction capability | UX-01, UX-02, UX-05 |
 | Reliability | PERF-06, PERF-07, PERF-08 |
 | Security | SEC-01 to SEC-41 as they apply |
-| Maintainability | COST-05, COST-11, CORE-26 |
+| Maintainability | COST-05, COST-11, CORE-26, GOV-15 |
 | Flexibility | CORE-18, PERF-05, COST-10 |
 | Safety | GOV-07, LAUNCH-05, AI-30 |
 

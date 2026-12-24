@@ -47,7 +47,7 @@
 
 ## Sources for the test catalogue
 
-Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above.
+Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above; CAT-57 to CAT-60 were added and read on 2026-12-24.
 
 | ID | Source and URL | Version/date | Audit status and use |
 |---|---|---|---|
@@ -107,5 +107,9 @@ Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same au
 | CAT-54 | [US COPPA Rule amendments](https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm) | Effective 2025-06-23; most duties due by 2026-04-22 | Children's data and parental consent for ABUSE-11 |
 | CAT-55 | [DTSP Safe Framework](https://dtspartnership.org/) | Published as ISO/IEC 25389 | Trust and safety practice for ABUSE-09, ABUSE-13, and ABUSE-14 |
 | CAT-56 | [Trivy misconfiguration scanning](https://trivy.dev/docs/latest/scanner/misconfiguration/) | Living | Replaces tfsec, whose maintainers now point to Trivy, for OPS-12 |
+| CAT-57 | [Google: optimizing for generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and [structured data guidelines](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) | Updated 2026-12-02; 2026-07-10 | No special markup or `llms.txt` needed for Google's AI answers; markup must match what readers see, for UX-13 |
+| CAT-58 | [OpenAI crawlers](https://developers.openai.com/api/docs/bots) and [Anthropic crawlers](https://support.claude.com/en/articles/8896518) | Living | Separate `robots.txt` controls for search and training crawlers, for UX-13 |
+| CAT-59 | [web.dev image performance](https://web.dev/learn/performance/image-performance) and [Optimize LCP](https://web.dev/articles/optimize-lcp) | Living | Display-size images, `srcset` with `sizes`, WebP and AVIF, lazy loading, for PERF-23 |
+| CAT-60 | [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) | Living | What a README should tell a newcomer, for GOV-15 |
 
 OWASP-01/02 landing pages give edition and date but not the category list; the names in the [coverage map](coverage-map.md) come from the OWASP repositories on GitHub. Legal entries are a starting point, not legal advice: check the current text for each country. Cloud/provider docs are specific to those platforms. Ponytail benchmark claims are project-reported, not independent proof. Tool docs do not authorize target inspection.

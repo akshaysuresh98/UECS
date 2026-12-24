@@ -15,6 +15,12 @@ Record system/artifact, version and environment, users, outcome, constraints, da
 
 Actual impact determines risk, not the project label.
 
+If the product is not live yet, name two profiles: the one that fits today's use, and the one it will have at the next release. Run the tests today's profile requires, plus any later test you can already run on the code (limits, isolation, restore). Label each finding with the point it must be fixed by: now, or before that release.
+
+## Earlier audits
+
+Look for an earlier audit, handover, or known-limits list before you test. Label each finding New or Known, so the owner sees what this run added. Do not carry an old PASS forward: run it again on the current version, or mark it NOT TESTED. Start with checks that rested on skipped tests, or on code that has changed since.
+
 ## Evidence and status
 
 Observed means directly seen in an authorized system. Documented means stated by an authoritative source. Reproduced means independently repeated with conditions recorded. Inferred means plausible but not verified. Unknown means evidence is insufficient. Not tested means deliberately or practically unexamined.
@@ -22,9 +28,10 @@ Observed means directly seen in an authorized system. Documented means stated by
 - **PASS:** requirement met and evidence recorded.
 - **FAIL:** requirement not met.
 - **BLOCKED:** permission, dependency, or prerequisite prevents assessment.
+- **NOT TESTED:** required, but not run. Say why.
 - **N/A:** genuinely not applicable, with reason.
 
-No discovered issue is not evidence for PASS.
+No discovered issue is not evidence for PASS. When only part of a test ran, split it: PASS or FAIL for the part you ran, NOT TESTED for the rest. Do not invent a "partial" status.
 
 End every report with a brief note on what was left out or not checked, and the risk that leaves.
 
