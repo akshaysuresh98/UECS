@@ -40,10 +40,10 @@ Problems are cheapest to fix early, so do not leave everything for launch week. 
 | Gate | Question | Tests to have passed |
 |---|---|---|
 | 1. Design agreed | Should we build it, and what could go wrong? | COST-14, SEC-11, DATA-14, GOV-02, GOV-07, GOV-11, GOV-13, and a first list of abuse cases (SEC-10) |
-| 2. Built | Does each change meet the bar? | CORE-02, CORE-03, CORE-05, CORE-09, CORE-20, SEC-08, SEC-09, SEC-15, SEC-19, DATA-03, AI-01 |
+| 2. Built | Does each change meet the bar? | CORE-02, CORE-03, CORE-05, CORE-09, CORE-20, SEC-08, SEC-09, SEC-15, SEC-19, DATA-03, AI-01, GOV-15 |
 | 3. Feature complete | Does the whole product work for real people, and resist misuse? | CORE-01, CORE-04, CORE-22, CORE-23, UX-01, UX-02, SEC-03, SEC-04, SEC-13, SEC-24, [abuse tests](tests-abuse-safety.md) |
-| 4. Release candidate | Does it survive attack, load, and failure? | SEC-02, SEC-12, SEC-33, PERF-01 to PERF-03, PERF-18, OPS-04, OPS-10, OPS-21, AI-03, AI-13, AI-29 |
-| 5. Launch week | Are we ready to run it? | LAUNCH-01 to LAUNCH-08, OPS-07, OPS-08, OPS-16, OPS-20, GOV-08, GOV-10 |
+| 4. Release candidate | Does it survive attack, load, and failure? | SEC-02, SEC-12, SEC-33, PERF-01 to PERF-03, PERF-18, PERF-23, OPS-04, OPS-10, OPS-21, AI-03, AI-13, AI-29 |
+| 5. Launch week | Are we ready to run it? | LAUNCH-01 to LAUNCH-08, OPS-07, OPS-08, OPS-16, OPS-20, UX-12, UX-13, GOV-08, GOV-10 |
 | 6. Launch day | Go or no-go? | The stop-ship list, CORE-08, GOV-09, then a staged release (OPS-11) |
 | 7. After launch | Is it really working? | LAUNCH-09, OPS-09, ABUSE-14, SEC-34, and SEC-38 for every security fix |
 

@@ -21,26 +21,26 @@ UECS turns each of these into a rule with a named correct behavior, and ends eve
 
 ## The test catalogue
 
-UECS has 240 tests in twelve categories. 74 are the original UECS list; 166 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
+UECS has 243 tests in twelve categories. 74 are the original UECS list; 169 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
 
 | # | Category | Tests | Examples of what was added |
 |---|---|---|---|
 | 1 | Core engineering | 27 | Smoke, contract, concurrency, idempotency, bug bash, beta, backward compatibility |
 | 2 | Security | 41 | Rate limiting, payment integrity, tenant isolation, SSO, file upload, build pipeline, red team |
-| 3 | Performance and reliability | 22 | Breakpoint, Core Web Vitals, failover, overload, retry storms, poison messages |
+| 3 | Performance and reliability | 23 | Breakpoint, Core Web Vitals, image optimisation, failover, overload, retry storms, poison messages |
 | 4 | Infrastructure and operations | 24 | Rollback, canary releases, access review, bad configuration files, ransomware recovery |
-| 5 | UX and accessibility | 12 | Loading and error states, forms, consent and dark patterns, public site check |
+| 5 | UX and accessibility | 13 | Loading and error states, forms, consent and dark patterns, public site check, structured data and AI search |
 | 6 | Data and database | 16 | Reconciliation with payment providers, deletion everywhere, privacy impact, A/B test validity |
 | 7 | AI and agentic systems | 34 | Jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, stop and undo |
 | 8 | Financial and architectural | 14 | Unit economics, cost anomaly alerts, billing accuracy, design review |
 | 9 | Reverse engineering and forensics | 12 | SBOM, signed release artifacts, forensic readiness, mobile package analysis |
-| 10 | Compliance, governance, and release | 14 | Legal compliance (DPDP, GDPR, PCI DSS), breach notice deadlines, AI inventory, sign-off |
+| 10 | Compliance, governance, and release | 15 | Legal compliance (DPDP, GDPR, PCI DSS), breach notice deadlines, AI inventory, README check, sign-off |
 | 11 | Abuse, fraud, and user safety | 15 | Fake accounts, account takeover, SMS pumping, card testing, harassment, child safety |
 | 12 | Launch readiness | 9 | Go/no-go rule, rehearsal, live settings check, off-switch drill, post-launch watch |
 
 Every test lists what it proves, how to run it, what counts as pass evidence, and which risk profile requires it. Not every project needs every test: a prototype needs a handful, a payments product in production needs most of them.
 
-Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 240 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
+Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 243 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
 
 ### Before you launch
 
@@ -131,7 +131,7 @@ uecs/
 │   ├── ai-built-apps.md         #   Audit checklist for AI-generated and vibe-coded apps
 │   ├── automation-workflows.md  #   Webhooks, jobs, integrations, idempotency, approvals
 │   ├── reverse-engineering.md   #   Authorized discovery and compatibility work
-│   ├── test-catalogue.md        #   Index of all 240 tests and how to use them
+│   ├── test-catalogue.md        #   Index of all 243 tests and how to use them
 │   ├── tests-*.md               #   One file per category: steps, pass evidence, when required
 │   ├── coverage-map.md          #   Which tests answer OWASP, CISA, ISO 25010 and others; what is not covered
 │   └── source-register.md       #   Every source, its version/date, and what it was used for
@@ -139,7 +139,7 @@ uecs/
 │   ├── assessment.md
 │   ├── threat-model.md
 │   ├── source-audit.md
-│   └── signoff-checklist.md     #   All 240 tests with status, evidence, owner (generated)
+│   └── signoff-checklist.md     #   All 243 tests with status, evidence, owner (generated)
 ├── evals/                       # Behavior test cases, rubric, and recorded results
 ├── scripts/                     # Python standard library only
 │   ├── validate_skill.py        #   Checks structure, links, headings, counts, and test IDs
@@ -237,7 +237,7 @@ On Windows, type `python` instead of `python3`. Everything uses the Python stand
 
 The validator reads the skill as data and never runs code from the folder it checks. It fails on a malformed or missing test row, a number in the documents that no longer matches the catalogue, a mention of a test that does not exist, a broken link or heading, or a source without a link. CI validates, tests, and packages the skill on Linux and Windows for every pull request, and checks the sources every week.
 
-Behavior is tested with `evals/cases.jsonl` (29 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, AI-built app audits, launch, abuse, and MCP) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
+Behavior is tested with `evals/cases.jsonl` (30 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, AI-built app audits, launch, abuse, and MCP) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
 
 ## Keeping sources current
 

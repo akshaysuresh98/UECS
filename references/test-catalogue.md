@@ -10,14 +10,14 @@ UECS principle: no software is production-ready just because its features work. 
 |---|---|---|---|
 | 1 | Core engineering | [tests-core.md](tests-core.md) | CORE-01 to CORE-27 |
 | 2 | Security | [tests-security.md](tests-security.md) | SEC-01 to SEC-41, plus detailed steps for leaked keys, rate limits, fake payments |
-| 3 | Performance and reliability | [tests-performance-reliability.md](tests-performance-reliability.md) | PERF-01 to PERF-22 |
+| 3 | Performance and reliability | [tests-performance-reliability.md](tests-performance-reliability.md) | PERF-01 to PERF-23 |
 | 4 | Infrastructure and operations | [tests-infrastructure-operations.md](tests-infrastructure-operations.md) | OPS-01 to OPS-24 |
-| 5 | User experience and accessibility | [tests-ux-accessibility.md](tests-ux-accessibility.md) | UX-01 to UX-12 |
+| 5 | User experience and accessibility | [tests-ux-accessibility.md](tests-ux-accessibility.md) | UX-01 to UX-13 |
 | 6 | Data and database | [tests-data.md](tests-data.md) | DATA-01 to DATA-16 |
 | 7 | AI and agentic systems | [tests-ai-agents.md](tests-ai-agents.md) | AI-01 to AI-34, plus detailed steps for MCP servers |
 | 8 | Financial and architectural | [tests-cost-architecture.md](tests-cost-architecture.md) | COST-01 to COST-14 |
 | 9 | Reverse engineering and forensics | [tests-reverse-engineering.md](tests-reverse-engineering.md) | RE-01 to RE-12 |
-| 10 | Compliance, governance, and release | [tests-governance-release.md](tests-governance-release.md) | GOV-01 to GOV-14 |
+| 10 | Compliance, governance, and release | [tests-governance-release.md](tests-governance-release.md) | GOV-01 to GOV-15 |
 | 11 | Abuse, fraud, and user safety | [tests-abuse-safety.md](tests-abuse-safety.md) | ABUSE-01 to ABUSE-15 |
 | 12 | Launch readiness | [tests-launch.md](tests-launch.md) | LAUNCH-01 to LAUNCH-09, plus the stop-ship list and launch gates |
 
