@@ -19,7 +19,7 @@ If the product is not live yet, name two profiles: the one that fits today's use
 
 ## Earlier audits
 
-Look for an earlier audit, handover, or known-limits list before you test. Label each finding New or Known, so the owner sees what this run added. Do not carry an old PASS forward: run it again on the current version, or mark it NOT TESTED. Start with checks that rested on skipped tests, or on code that has changed since.
+Look for an earlier audit, handover, or known-limits list before you test. If you will [read the code](code-reading.md), write your own leads down before you open it. Label each finding New or Known, so the owner sees what this run added. Do not carry an old PASS forward: run it again on the current version, or mark it NOT TESTED. Start with checks that rested on skipped tests, or on code that has changed since.
 
 ## Evidence and status
 
@@ -31,7 +31,7 @@ Observed means directly seen in an authorized system. Documented means stated by
 - **NOT TESTED:** required, but not run. Say why.
 - **N/A:** genuinely not applicable, with reason.
 
-No discovered issue is not evidence for PASS. When only part of a test ran, split it: PASS or FAIL for the part you ran, NOT TESTED for the rest. Do not invent a "partial" status.
+No discovered issue is not evidence for PASS. When only part of a test ran, split it: PASS or FAIL for the part you ran, NOT TESTED for the rest. Do not invent a "partial" status. Code nobody read is NOT TESTED.
 
 End every report with a brief note on what was left out or not checked, and the risk that leaves.
 
@@ -47,6 +47,8 @@ Record ID, component, evidence, impact, likelihood, priority, recommendation, ow
 | P3 Low | Minor/low-impact improvement | Backlog when proportionate |
 
 Do not invent owners, SLAs, likelihood, or risk acceptance.
+
+Try to prove a finding wrong before you report it, and keep how bad it is apart from how sure you are. A scanner hit or a line that looks unsafe is a lead, not a finding. The steps and verdicts are in [reading the code](code-reading.md#step-6-try-to-prove-each-finding-wrong).
 
 ## Sources
 

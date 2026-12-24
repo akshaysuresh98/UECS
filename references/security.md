@@ -22,4 +22,6 @@ Identify assets, actors, entry points, trust boundaries, sensitive data, privile
 - Publish packages and releases through trusted publishing (short-lived OIDC credentials) rather than long-lived registry tokens (SEC-31).
 - Define vulnerability intake (a policy and `security.txt`), containment, communication, repair, verification, and recurrence prevention. After fixing a security bug, search for the same pattern elsewhere and add a guard (SEC-38). Record gaps and accountable exceptions.
 - Know your legal reporting deadlines before an incident (GOV-10). Since 2026-09-11, makers of products with digital elements sold in the EU must report exploited vulnerabilities and severe incidents, starting with a warning within 24 hours.
+- When you have the source, read it as well as testing it: map the ways in, follow the risky paths, and try to prove each finding wrong before you report it. The same page says what scanners can and cannot find ([reading the code](code-reading.md)).
+- An AI agent in a GitHub workflow reads text that strangers write. Limit who can start it, what it can read, and what its token can do (AI-35).
 - To check coverage against a named list (OWASP, CISA, Microsoft SDL), use the [coverage map](coverage-map.md).

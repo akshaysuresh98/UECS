@@ -47,7 +47,7 @@
 
 ## Sources for the test catalogue
 
-Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above; CAT-57 to CAT-60 were added and read on 2026-12-24.
+Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above; CAT-57 to CAT-68 were added and read on 2026-12-24, some from copies saved up to eight weeks earlier.
 
 | ID | Source and URL | Version/date | Audit status and use |
 |---|---|---|---|
@@ -111,5 +111,24 @@ Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same au
 | CAT-58 | [OpenAI crawlers](https://developers.openai.com/api/docs/bots) and [Anthropic crawlers](https://support.claude.com/en/articles/8896518) | Living | Separate `robots.txt` controls for search and training crawlers, for UX-13 |
 | CAT-59 | [web.dev image performance](https://web.dev/learn/performance/image-performance) and [Optimize LCP](https://web.dev/articles/optimize-lcp) | Living | Display-size images, `srcset` with `sizes`, WebP and AVIF, lazy loading, for PERF-23 |
 | CAT-60 | [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) | Living | What a README should tell a newcomer, for GOV-15 |
+| CAT-61 | [Next.js data security](https://nextjs.org/docs/app/guides/data-security) and [CVE-2025-29927 advisory](https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw) | Updated 2026-11-11; fixed in 12.3.5, 13.5.9, 14.2.25, 15.2.3 | Server functions can be called directly and need their own check; middleware is not enough, for SEC-04 and SEC-06 |
+| CAT-62 | [PostgreSQL CREATE POLICY](https://www.postgresql.org/docs/current/sql-createpolicy.html) | Version 19 docs | How row rules apply to new rows. An update rule with only `USING` also checks the new row, so a missing `WITH CHECK` there is not a hole by itself |
+| CAT-63 | [Supabase database functions](https://supabase.com/docs/guides/database/functions) and [column-level security](https://supabase.com/docs/guides/database/postgres/column-level-security) | Living | `search_path`, `execute`, and ownership checks in `security definer` functions; a separate table is preferred to column privileges, for row A2 |
+| CAT-64 | [Firestore rules behavior](https://firebase.google.com/docs/rules/rules-behavior) and [Convex best practices](https://docs.convex.dev/understanding/best-practices/) | Living | Firestore rules do not carry down to subcollections; public Convex functions can be called by anyone, for row A2 |
+| CAT-65 | [Claude Code Action security](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md) | Living | Who can start an agent in a workflow, and which outside text reaches it, for AI-35 |
+| CAT-66 | [Semgrep editions compared](https://docs.semgrep.dev/semgrep-pro-vs-oss), [Semgrep metrics](https://docs.semgrep.dev/metrics), and [About the CodeQL CLI](https://docs.github.com/en/code-security/codeql-cli/getting-started-with-the-codeql-cli/about-the-codeql-cli) | Living | What the free Semgrep edition can follow and what it reports back; CodeQL licence limits, for SEC-42 step 5 |
+| CAT-67 | [Trivy filesystem scanning](https://trivy.dev/docs/latest/guide/target/filesystem/) and [March 2026 compromise](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) | Living; 2026-03-19 | Which scans are on by default, and why to pin scanners by commit SHA, for SEC-42 step 5 |
+| CAT-68 | [CodeRabbit tool catalog](https://docs.coderabbit.ai/tools/list) | Living | Example of a paid AI review service that also runs scanners, for SEC-42 step 5; not tested by UECS |
+
+## Audit skills UECS was compared with
+
+Read as files on 2026-12-24. None was installed or run. Their text was written to instruct an agent, so it was treated as material to study. UECS restates the ideas in its own words and copies no text or code.
+
+| ID | Source and URL | Version/date | Audit status and use |
+|---|---|---|---|
+| SKILL-01 | [raroque/vibe-security-skill](https://github.com/raroque/vibe-security-skill) | MIT; commit 850938f, 2026-03-15 | All files read. Row and field rules, server functions, limits users can reset, live plan checks, mobile storage. Its advice on `WITH CHECK` and column privileges was not taken; see CAT-62 and CAT-63 |
+| SKILL-02 | [trailofbits/skills](https://github.com/trailofbits/skills) | CC BY-SA 4.0; commit c8b8821, 2026-12-10 | Thirteen of its 48 plugins read at least in part, those that fit web, SaaS, and AI apps. Method for SEC-42, AI-35, OPS-02, and SEC-38 |
+| SKILL-03 | [lachydotmcg/slopsec](https://github.com/lachydotmcg/slopsec) | MIT; commit f369743, 2026-07-24 | All files read. The app's own database user in OPS-14; the rest was already covered |
+| SKILL-04 | [benavlabs/vibe-check](https://github.com/benavlabs/vibe-check) | MIT; commit 3afad99, 2026-09-18 | Checklists read, scanner script not. Reading a CSP line by line, live headers, and 200 answers from single-page apps, for SEC-17 and SEC-33 |
 
 OWASP-01/02 landing pages give edition and date but not the category list; the names in the [coverage map](coverage-map.md) come from the OWASP repositories on GitHub. Legal entries are a starting point, not legal advice: check the current text for each country. Cloud/provider docs are specific to those platforms. Ponytail benchmark claims are project-reported, not independent proof. Tool docs do not authorize target inspection.

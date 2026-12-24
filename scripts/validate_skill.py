@@ -19,6 +19,7 @@ REQUIRED = [
     "references/assessment-method.md", "references/universal-engineering.md",
     "references/security.md", "references/reliability-testing-deployment.md",
     "references/ai-agents.md", "references/ai-built-apps.md", "references/automation-workflows.md",
+    "references/code-reading.md",
     "references/reverse-engineering.md", "references/source-register.md",
     "references/test-catalogue.md", "references/coverage-map.md",
     *(f"references/{name}" for name, _ in build_signoff.CATEGORIES),

@@ -119,7 +119,7 @@ class ValidatorTests(SkillCopy):
         self.assert_reported("README.md says 99 added tests")
 
     def test_wrong_split_of_original_and_added_tests_is_reported(self):
-        self.edit("UECS-STANDARD.md", r"\(10 \+ 31\)", "(11 + 30)")
+        self.edit("UECS-STANDARD.md", r"\| Security \| (\d+) \(10 \+ \d+\)", r"| Security | \1 (11 + 30)")
         self.assert_reported("original tests under Security", "added tests under Security")
 
     def test_wrong_id_range_in_the_catalogue_is_reported(self):
