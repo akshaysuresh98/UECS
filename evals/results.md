@@ -1,12 +1,12 @@
 # Evaluation and validation results
 
-- Revision: UECS 1.6
-- Date: 2026-12-24, with the second field run added the same day
-- Behavior cases: 34 (30 from version 1.5, plus 4 added in 1.6)
+- Revision: UECS 2.0
+- Date: 2026-12-28
+- Behavior cases: 39 (34 from version 1.6, plus 5 added in 2.0)
 
 ## Behavior cases
 
-**None of these cases has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Versions 1.4 to 1.6 changed the description, the routing table, or the test catalogue, so run all 34 cases before relying on automatic skill selection or on how an agent behaves with this skill.
+**None of these cases has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Versions 1.4 to 2.0 changed the description, the routing table, or the test catalogue, so run all 39 cases before relying on automatic skill selection or on how an agent behaves with this skill.
 
 | Area | Cases | Result |
 |---|---|---|
@@ -21,6 +21,7 @@
 | Added in 1.4 | Launch gate, open sign-up abuse, MCP server review, exploited vulnerability with EU customers, negative control for launch copy | NOT RUN |
 | Added in 1.5 | Marketing site: AI search and image weight | NOT RUN |
 | Added in 1.6 | Clean scans, reading code for hidden rules, checking a finding and its repeats, AI agent in CI | NOT RUN |
+| Added in 2.0 | Plan review, plan against working code, customers behind a pooler, approval without a screen, script that could not check | NOT RUN |
 
 ## Field run, 2026-12-24
 

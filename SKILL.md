@@ -1,9 +1,9 @@
 ---
 name: uecs
-description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, launch, and investigate software, SaaS, APIs, infrastructure, CI/CD, AI agents, LLM features, MCP servers, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a full test plan, launch checklist, or release sign-off; checks such as leaked API keys, rate limiting, fake payments, fake accounts, fraud, abuse, load, accessibility, backups, or AI evals; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, MCP security, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions, marketing copy, or one-line answers.
+description: Applies a risk-based engineering standard (UECS) to assess, design, build, test, secure, launch, and investigate software, SaaS, APIs, infrastructure, CI/CD, AI agents, LLM features, MCP servers, and automations, including apps built with AI coding tools or vibe-coded. Use when asked to audit or review an app (AI-generated, vibe-coded, Lovable, Bolt, v0, Replit, Cursor, or hand-written); for a production-readiness, security, reliability, or architecture review; a check of a PRD, spec, or AI-written plan before it is built; a full test plan, launch checklist, or release sign-off; checks such as leaked API keys, rate limiting, fake payments, fake accounts, fraud, abuse, load, accessibility, backups, or AI evals; a release or deploy decision; a bug fix or change that must reach every caller; a review of agent tools, MCP security, prompt injection, or workflow retries; or authorized reverse engineering. Not for general knowledge questions, marketing copy, or one-line answers.
 license: MIT
 metadata:
-  version: "1.6"
+  version: "2.0"
 ---
 
 # UECS — Universal Engineering Checks Standard
@@ -21,6 +21,7 @@ The user's explicit instructions take priority over this skill's defaults. Safet
 - A full test plan or release sign-off across all UECS test categories.
 - Auditing apps written largely by AI tools or vibe-coded (secrets in the frontend, open database rules, UI-only auth, invented packages).
 - Security, privacy, reliability, performance, or architecture reviews and threat models.
+- Attacking a specification or AI-written plan before anyone builds it, or comparing one with code that already works.
 - Implementing or fixing code where the change must reach callers, tests, and config.
 - Designing or reviewing AI agents, LLM features, MCP servers, tool permissions, retrieval, memory, or prompt-injection defences.
 - Workflows, webhooks, scheduled jobs, and integrations (duplicates, retries, partial failure).
@@ -74,15 +75,20 @@ Read only the modules the task needs. Each is one level deep from this file.
 | Task involves | Read |
 |---|---|
 | Any assessment (always first) | [assessment method](references/assessment-method.md) |
+| A PRD, spec, architecture, or AI-written plan, before it is built | [red-team review](agents/redteam-spec-reviewer.md) and the [specification tests](references/tests-spec-and-docs.md); if code exists, [plan against code](agents/repo-spec-reconciler.md) |
 | App built with AI tools or vibe-coded | [AI-built apps](references/ai-built-apps.md), then the modules it points to |
 | You have the source code; is this finding real; where else is this bug; which scanner to use | [reading the code](references/code-reading.md): map, follow, question, prove, repeat |
 | Launch, first release, or "what blocks us?" | [launch tests](references/tests-launch.md): stop-ship list first, then which tests belong at which gate |
-| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 245 tests in 12 categories, each with steps, pass evidence, and when it is required |
+| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 264 tests in 13 categories, each with steps, pass evidence, and when it is required |
+| Closing work on security, customer separation, billing, or concurrency | [tests that try to break it](agents/adversarial-qa-breaker.md) |
 | Open sign-up, payments, free tiers, messaging, or user content that people could misuse | [abuse, fraud, and safety tests](references/tests-abuse-safety.md) |
 | Leaked API keys, rate limiting, fake payments | [top tests with detailed steps](references/tests-security.md#detailed-steps-for-the-top-tests) |
 | Product, design, code, data, APIs, UX, accessibility, cost | [universal checks](references/universal-engineering.md) |
 | Threat model, auth, privacy, secrets, supply chain, CI/CD, containers | [security](references/security.md) |
 | Tests, resilience, observability, release, rollback | [reliability, testing, deployment](references/reliability-testing-deployment.md) |
+| Customers sharing a database, background workers, live migrations, deletion that lasts | [data and tenancy steps](references/steps-data-tenancy.md) |
+| Your server fetches addresses that users supply; comparing names or paths; parser limits | [fetching and parsing steps](references/steps-ssrf-parsing.md) |
+| Agents that need approval, change other systems, or spend money | [approval and spending steps](references/steps-approvals-billing.md) |
 | Models, prompts, retrieval, memory, tools, autonomy | [AI and agents](references/ai-agents.md) |
 | Building or connecting an MCP server | [MCP procedure (AI-29)](references/tests-ai-agents.md#ai-29-mcp-servers-and-connectors) |
 | Webhooks, scheduled jobs, integrations, RPA | [automation workflows](references/automation-workflows.md) |
@@ -91,6 +97,20 @@ Read only the modules the task needs. Each is one level deep from this file.
 | Citing a standard or version | [source register](references/source-register.md); recheck living docs before relying on current behavior |
 
 Use [templates](templates/) (assessment, threat model, source audit, [sign-off checklist](templates/signoff-checklist.md)) when a written artifact helps. Do not fill every template for every task.
+
+## Audit scripts
+
+When you may read the project's files, run the scripts that fit, from this skill's folder: `python3 scripts/<name> <project folder>`. They only read, and need Python 3.11 or newer.
+
+| Script | Finds |
+|---|---|
+| `audit_spec_integrity.py` | Missing parts and contradictions in documents |
+| `audit_repo_topology.py` | Unrelated branches, copied packages, data files in git, tests left out of CI |
+| `audit_db_and_network_static.py` | Settings that leak between customers, unverified connections, unsafe calls |
+| `audit_ci_supply_chain.py` | Unpinned actions and images, outside code with repository rights |
+| `audit_licenses.py` | Packages whose licence is not allowed or not known |
+
+Exit code 0 is no certain fault, 1 is a fault, and 2 is "could not check", which is never a pass. FAIL lines are faults; CHECK lines are leads to trace first. Report the "Not checked" lines too. [More](references/test-catalogue.md#audit-scripts).
 
 ## Report contract
 
@@ -117,6 +137,9 @@ End every response with a brief note: what you left out or could not check, and 
 | Testing only for break-ins | Also test misuse of features that work as designed: fake accounts, fraud, spam, scraping. |
 | Calling the code secure because a scanner came back clean | A clean scan passes that scan only. Read the risky paths too (SEC-42). |
 | Copying scanner hits into the report | A hit is a lead. Trace it and try to prove it wrong first. |
+| Closing a database or customer-separation test that ran on a stand-in | It proves nothing about production. Use the real engine, driver, and pooler, or mark it NOT TESTED. |
+| Replacing working code because a plan says so | Ask for the four items in ARCH-02 first: map, defect, way back, owner's yes. |
+| Trusting an approval step because the code has one | Give one through the live screen, then change, repeat, and expire it (AI-36). |
 | Running every check on a small change | Pick checks by risk profile; say which were skipped and why. |
 | Patching the symptom in each consumer | Trace callers; fix the shared root cause once. |
 | Adding a package for a few lines | Check codebase, standard library, then installed dependencies. |

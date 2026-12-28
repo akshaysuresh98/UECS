@@ -21,37 +21,39 @@ UECS turns each of these into a rule with a named correct behavior, and ends eve
 
 ## The test catalogue
 
-UECS has 245 tests in twelve categories. 74 are the original UECS list; 171 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
+UECS has 264 tests in thirteen categories. 74 are the original UECS list; 190 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
 
 | # | Category | Tests | Examples of what was added |
 |---|---|---|---|
 | 1 | Core engineering | 27 | Smoke, contract, concurrency, idempotency, bug bash, beta, backward compatibility |
-| 2 | Security | 42 | Rate limiting, payment integrity, tenant isolation, SSO, file upload, build pipeline, source code reading, red team |
+| 2 | Security | 45 | Rate limiting, payment integrity, tenant isolation, SSO, file upload, build pipeline, source code reading, server-side fetches, look-alike names |
 | 3 | Performance and reliability | 23 | Breakpoint, Core Web Vitals, image optimisation, failover, overload, retry storms, poison messages |
-| 4 | Infrastructure and operations | 24 | Rollback, canary releases, access review, bad configuration files, ransomware recovery |
+| 4 | Infrastructure and operations | 27 | Data files left in git, graceful shutdown, rollback, canary releases, access review, bad configuration files, ransomware recovery |
 | 5 | UX and accessibility | 13 | Loading and error states, forms, consent and dark patterns, public site check, structured data and AI search |
-| 6 | Data and database | 16 | Reconciliation with payment providers, deletion everywhere, privacy impact, A/B test validity |
-| 7 | AI and agentic systems | 35 | Jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, agents in CI, stop and undo |
-| 8 | Financial and architectural | 14 | Unit economics, cost anomaly alerts, billing accuracy, design review |
+| 6 | Data and database | 20 | Customers kept apart over shared connections, late workers, reconciliation with payment providers, deletion everywhere, privacy impact, A/B test validity |
+| 7 | AI and agentic systems | 38 | Approvals that cover one action once, lost answers, jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, agents in CI, stop and undo |
+| 8 | Financial and architectural | 15 | Spending limits that hold under load, unit economics, cost anomaly alerts, billing accuracy, design review |
 | 9 | Reverse engineering and forensics | 12 | SBOM, signed release artifacts, forensic readiness, mobile package analysis |
-| 10 | Compliance, governance, and release | 15 | Legal compliance (DPDP, GDPR, PCI DSS), breach notice deadlines, AI inventory, README check, sign-off |
+| 10 | Compliance, governance, and release | 16 | Legal compliance (DPDP, GDPR, PCI DSS), contact rules by country, breach notice deadlines, AI inventory, README check, sign-off |
 | 11 | Abuse, fraud, and user safety | 15 | Fake accounts, account takeover, SMS pumping, card testing, harassment, child safety |
 | 12 | Launch readiness | 9 | Go/no-go rule, rehearsal, live settings check, off-switch drill, post-launch watch |
+| 13 | Specification and design | 4 | Choices that work together, replacing working code only for a reason, whole documents, where each step runs |
 
 Every test lists what it proves, how to run it, what counts as pass evidence, and which risk profile requires it. Not every project needs every test: a prototype needs a handful, a payments product in production needs most of them.
 
-Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 245 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
+Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 264 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
 
 ### Before you launch
 
 `references/tests-launch.md` starts with a stop-ship list. Do not launch while any of these is true:
 
-- a secret key is exposed, or one user can reach another user's data,
+- a secret key is exposed, or one user can reach another user's data, also over shared database connections,
 - paid access is granted without a verified payment,
 - untrusted content can make the AI act, or an agent runs without limits,
 - a legal duty is not met, or a vulnerability known to be under attack is reachable,
 - no restore or rollback has been tried, or paid calls have no cap,
-- nobody is on watch, a risky feature has no off-switch, or a required test has no evidence.
+- nobody is on watch, a risky feature has no off-switch, or a required test has no evidence or ran on a stand-in,
+- an action needs approval that nobody has given on the live screen, or the repository holds a data file that nobody has opened.
 
 It also shows which tests belong at which gate, from design to the week after launch, so the work does not pile up in launch week.
 
@@ -86,6 +88,30 @@ Tests and scanners find known mistakes. The worst problems often sit between two
 4. use scanners such as Semgrep and Trivy for breadth, knowing what each one cannot see,
 5. try to prove each finding wrong before reporting it,
 6. search for the same mistake in the rest of the code.
+
+## Checking a plan before it is built
+
+A mistake in a plan costs an afternoon before the code exists and a month after. Three reviewer guides in `agents/` each do one narrow job:
+
+- **`redteam-spec-reviewer.md`** attacks a PRD, spec, or AI-written plan, and ends with the decisions that only the owner can make.
+- **`repo-spec-reconciler.md`** compares a plan with the code that already works, so that nobody rebuilds a working part without a reason.
+- **`adversarial-qa-breaker.md`** writes only tests that try to break the result: two customers at once, repeated approvals, late workers, lost answers.
+
+## Audit scripts
+
+Five scripts find the mechanical faults. They only read, need nothing but Python 3.11 or newer, and never run the code that they check.
+
+```bash
+python3 scripts/audit_spec_integrity.py ../my-app             # broken references, cut-off tables, numbers that disagree
+python3 scripts/audit_repo_topology.py ../my-app              # unrelated branches, copied packages, data files in git, tests left out
+python3 scripts/audit_db_and_network_static.py ../my-app      # settings that leak between customers, unverified connections, unsafe calls
+python3 scripts/audit_ci_supply_chain.py ../my-app            # unpinned actions and images, outside code with repository rights
+python3 scripts/audit_licenses.py ../my-app                   # packages whose licence is not allowed or not known
+```
+
+Each prints a short table; add `--json report.json` for a file that a program can read. Exit code 0 means no certain fault, 1 means a fault, and 2 means that it could not check, which is never a pass. FAIL is a fault. CHECK is a lead for a person to trace.
+
+A clean run passes the rules in that script and nothing else. The scripts read the usual layouts of YAML and JavaScript, not every one that is possible, and they do not know what your product is meant to forbid.
 
 ## How it works
 
@@ -143,24 +169,26 @@ uecs/
 │   ├── code-reading.md          #   Reading source code, using scanners, proving findings, finding repeats
 │   ├── automation-workflows.md  #   Webhooks, jobs, integrations, idempotency, approvals
 │   ├── reverse-engineering.md   #   Authorized discovery and compatibility work
-│   ├── test-catalogue.md        #   Index of all 245 tests and how to use them
+│   ├── test-catalogue.md        #   Index of all 264 tests and how to use them
 │   ├── tests-*.md               #   One file per category: steps, pass evidence, when required
+│   ├── steps-*.md               #   Longer steps: tenancy and workers, fetching and parsing, approvals and spending
 │   ├── coverage-map.md          #   Which tests answer OWASP, CISA, ISO 25010 and others; what is not covered
 │   └── source-register.md       #   Every source, its version/date, and what it was used for
 ├── templates/                   # Optional fill-in documents
 │   ├── assessment.md
 │   ├── threat-model.md
 │   ├── source-audit.md
-│   └── signoff-checklist.md     #   All 245 tests with status, evidence, owner (generated)
+│   └── signoff-checklist.md     #   All 264 tests with status, evidence, owner (generated)
 ├── evals/                       # Behavior test cases, rubric, and recorded results
 ├── scripts/                     # Python standard library only
 │   ├── validate_skill.py        #   Checks structure, links, headings, counts, and test IDs
 │   ├── build_signoff.py         #   Rebuilds the sign-off checklist from the test files
 │   ├── package_skill.py         #   Builds a clean uecs.zip
+│   ├── audit_*.py               #   Five read-only checks to run on a project, and their shared part
 │   └── check_sources.py         #   Opens every link in the source register; flags an old audit
 ├── tests/                       # Tests for the scripts (not packaged)
 ├── .github/                     # CI, weekly source check, Dependabot (not packaged)
-└── agents/openai.yaml           # Display name and default prompt for Codex / ChatGPT
+└── agents/                      # Three reviewer guides, and openai.yaml (name and default prompt for Codex / ChatGPT)
 ```
 
 ## Install
@@ -197,6 +225,7 @@ The agent picks UECS up automatically when a request matches its description. Yo
 |---|---|
 | "I built my SaaS with Lovable and Supabase. Audit it before customers see it." | Confirms it's your app and a staging copy, then runs the AI-built app checks: secrets in the bundle, RLS on every table, server-side auth, payments. |
 | "Give me the full UECS sign-off for our app before launch." | Sets the risk profile, fills the sign-off checklist with every required test, and marks each PASS, FAIL, BLOCKED, NOT TESTED, or N/A with evidence. |
+| "Here is the spec an AI wrote for our rebuild. Find the holes before we start." | Attacks the plan section by section, checks that everything it cites exists, compares it with the current code, and ends with the decisions you need to make. |
 | "We launch on Friday. What could stop us?" | Works through the stop-ship list first, then the launch tests that fit your risk profile, and asks who makes the go/no-go decision. |
 | "Anyone can sign up and gets free credits. How will people abuse it?" | Lists the abuse cases that apply, tests them with your own accounts, and suggests limits and a cap on losses. |
 | "We're building an MCP server for customers. What should we test?" | Follows the 12-step MCP procedure: tokens, per-user authorization, arguments, scopes, logs, and untrusted results. |
@@ -249,9 +278,9 @@ python3 scripts/check_sources.py               # needs internet: opens every cit
 
 On Windows, type `python` instead of `python3`. Everything uses the Python standard library (3.11 or newer).
 
-The validator reads the skill as data and never runs code from the folder it checks. It fails on a malformed or missing test row, a number in the documents that no longer matches the catalogue, a mention of a test that does not exist, a broken link or heading, or a source without a link. CI validates, tests, and packages the skill on Linux and Windows for every pull request, and checks the sources every week.
+The validator reads the skill as data and never runs code from the folder it checks. It fails on a malformed or missing test row, a number in the documents that no longer matches the catalogue, a mention of a test that does not exist, a broken link or heading, or a source without a link. CI validates, tests, packages, and audits the skill with its own scripts on Linux and Windows for every pull request, and checks the sources every week.
 
-Behavior is tested with `evals/cases.jsonl` (34 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, AI-built app audits, code reading, launch, abuse, and MCP) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
+Behavior is tested with `evals/cases.jsonl` (39 cases: explicit, implicit, contextual, incomplete-input, negative controls, adversarial, AI-built app audits, code reading, launch, abuse, and MCP) scored against `evals/rubric.md`. Run each case in your agent with and without the skill, record results in `evals/results.md`, and add a new case whenever you see a real failure.
 
 ## Keeping sources current
 

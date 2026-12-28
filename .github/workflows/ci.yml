@@ -28,5 +28,11 @@ jobs:
         run: python scripts/validate_skill.py .
       - name: Test the scripts
         run: python -m unittest discover -s tests -v
+      - name: Audit the documents
+        run: python scripts/audit_spec_integrity.py .
+      - name: Audit the workflows
+        run: python scripts/audit_ci_supply_chain.py .
+      - name: Audit the repository
+        run: python scripts/audit_repo_topology.py .
       - name: Build the ZIP
         run: python scripts/package_skill.py . dist/uecs.zip

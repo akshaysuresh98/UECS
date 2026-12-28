@@ -18,7 +18,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 
 | Item | Tests |
 |---|---|
-| A01 Broken Access Control | SEC-04, SEC-15, SEC-23, SEC-24 |
+| A01 Broken Access Control | SEC-04, SEC-15, SEC-23, SEC-24, SEC-43, DATA-18 |
 | A02 Security Misconfiguration | SEC-17, SEC-32, OPS-02, OPS-03 |
 | A03 Software Supply Chain Failures | SEC-09, SEC-31, COST-06, RE-08 |
 | A04 Cryptographic Failures | SEC-07, SEC-41 |
@@ -39,7 +39,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 | API4 Unrestricted Resource Consumption | SEC-12, SEC-27, COST-02 |
 | API5 Broken Function Level Authorization | SEC-04, SEC-05 |
 | API6 Unrestricted Access to Sensitive Business Flows | SEC-16, ABUSE-05, ABUSE-06, ABUSE-15 |
-| API7 Server Side Request Forgery | SEC-15, SEC-18 |
+| API7 Server Side Request Forgery | SEC-15, SEC-18, SEC-43 |
 | API8 Security Misconfiguration | SEC-17, SEC-25 |
 | API9 Improper Inventory Management | SEC-05, SEC-33, RE-03 |
 | API10 Unsafe Consumption of APIs | SEC-18, CORE-10, PERF-14 |
@@ -48,18 +48,18 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 
 | Item | Tests |
 |---|---|
-| V1 Encoding and Sanitization | SEC-15 |
+| V1 Encoding and Sanitization | SEC-15, SEC-45 |
 | V2 Validation and Business Logic | DATA-03, SEC-16 |
 | V3 Web Frontend Security | SEC-24, SEC-30 |
 | V4 API and Web Service | SEC-05, SEC-25, SEC-37 |
 | V5 File Handling | SEC-29 |
 | V6 Authentication | SEC-03 |
 | V7 Session Management | SEC-14 |
-| V8 Authorization | SEC-04, SEC-23 |
+| V8 Authorization | SEC-04, SEC-23, DATA-18 |
 | V9 Self-contained Tokens | SEC-14 |
 | V10 OAuth and OIDC | SEC-28 |
 | V11 Cryptography | SEC-07, SEC-41 |
-| V12 Secure Communication | SEC-07 |
+| V12 Secure Communication | SEC-07, DATA-17 |
 | V13 Configuration | SEC-08, SEC-17 |
 | V14 Data Protection | SEC-06, DATA-06 |
 | V15 Secure Coding and Architecture | CORE-09, CORE-12, SEC-09, COST-14 |
@@ -91,7 +91,7 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 |---|---|
 | LLM01 Prompt Injection | AI-03, AI-35 |
 | LLM02 Sensitive Information Disclosure | AI-15 |
-| LLM03 Excessive Agency | AI-10, AI-27, AI-30 |
+| LLM03 Excessive Agency | AI-10, AI-27, AI-30, AI-36 |
 | LLM04 Supply Chain | AI-26 |
 | LLM05 Data and Model Poisoning | AI-20, AI-26 |
 | LLM06 Unbounded Consumption | AI-12, AI-21, SEC-12, ABUSE-07 |
@@ -105,14 +105,14 @@ Use this to answer "does UECS cover X?" or to find the tests behind a well-known
 | Item | Tests |
 |---|---|
 | ASI01 Agent Goal Hijack | AI-03, AI-09 |
-| ASI02 Tool Misuse and Exploitation | AI-08, AI-10 |
+| ASI02 Tool Misuse and Exploitation | AI-08, AI-10, AI-36, AI-37 |
 | ASI03 Identity and Privilege Abuse | AI-27 |
 | ASI04 Agentic Supply Chain Vulnerabilities | AI-26, AI-29, AI-35 |
 | ASI05 Unexpected Code Execution | AI-28 |
 | ASI06 Memory and Context Poisoning | AI-20 |
 | ASI07 Insecure Inter-Agent Communication | AI-22 |
 | ASI08 Cascading Failures | AI-21, AI-22, PERF-09 |
-| ASI09 Human-Agent Trust Exploitation | AI-11, AI-24, AI-25 |
+| ASI09 Human-Agent Trust Exploitation | AI-11, AI-24, AI-25, AI-36 |
 | ASI10 Rogue Agents | AI-10, AI-30, AI-31 |
 
 ### OWASP MCP Top 10 (2025, beta)
@@ -194,7 +194,7 @@ The step numbers are in the [AI-29 procedure](tests-ai-agents.md#ai-29-mcp-serve
 |---|---|
 | Security standards, metrics, and governance | GOV-01, GOV-02, GOV-09 |
 | Proven security features, languages, and frameworks | COST-06, COST-14 |
-| Security design review and threat modelling | SEC-11, COST-14 |
+| Security design review and threat modelling | SEC-11, COST-14, ARCH-01 to ARCH-04 |
 | Cryptography standards | SEC-07, SEC-41 |
 | Software supply chain | SEC-09, RE-08, AI-26 |
 | Engineering environment | SEC-31, SEC-39 |
@@ -274,8 +274,8 @@ Use the originals for work UECS does not go into: C, C++, and Rust review, fuzzi
 | Item | Tests |
 |---|---|
 | Operational excellence | OPS-01, OPS-08, OPS-16, OPS-19 |
-| Security | SEC-01 to SEC-42 as they apply |
-| Reliability | PERF-06 to PERF-10, PERF-15, OPS-04, OPS-05 |
+| Security | SEC-01 to SEC-45 as they apply |
+| Reliability | PERF-06 to PERF-10, PERF-15, OPS-04, OPS-05, OPS-27 |
 | Performance efficiency | PERF-01 to PERF-05, COST-03 |
 | Cost optimization | COST-01, COST-02, COST-08, COST-09 |
 | Sustainability | Not covered; see below |
@@ -289,7 +289,7 @@ Use the originals for work UECS does not go into: C, C++, and Rust review, fuzzi
 | Compatibility | CORE-06, CORE-10, CORE-24 |
 | Interaction capability | UX-01, UX-02, UX-05 |
 | Reliability | PERF-06, PERF-07, PERF-08 |
-| Security | SEC-01 to SEC-42 as they apply |
+| Security | SEC-01 to SEC-45 as they apply |
 | Maintainability | COST-05, COST-11, CORE-26, GOV-15 |
 | Flexibility | CORE-18, PERF-05, COST-10 |
 | Safety | GOV-07, LAUNCH-05, AI-30 |
