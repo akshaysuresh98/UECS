@@ -74,6 +74,10 @@ def check_install(rel, number, command, report):
             own = [a for a in pip.group(1).split() if not a.startswith("-")]
             if any(not re.match(r"\.(\[.*\])?$|\.?/", a.strip("'\"")) for a in own):
                 report.add("unhashed-install", "check", "SEC-09", f"Installs without checking hashes: {part.strip()[:80]}", rel, number)
+            elif own and "--no-deps" not in part:
+                report.add("unhashed-install", "check", "SEC-09",
+                           f"Brings in the project's own packages without checking hashes: {part.strip()[:80]}. "
+                           "Install a hashed list first, then add --no-deps", rel, number)
         if re.search(r"\bnpm\s+(install|i)\s*(-(?!g)[\w-]+\s*)*$", part.strip()):
             report.add("unhashed-install", "check", "SEC-09",
                        f"{part.strip()[:80]} may change the lockfile. Use npm ci", rel, number)
@@ -117,6 +121,7 @@ def audit(root, args, report):
             checked += 1
     if not checked:
         raise common.AuditError("no GitHub workflow or Dockerfile found")
+    report.count(checked, "workflow or Docker file(s)")
     report.skip("Repository settings such as branch protection, secret scopes, and who can publish")
 
 

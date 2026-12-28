@@ -179,6 +179,12 @@ class TopologyTests(GitCase):
         self.commit()
         self.assert_found(self.run_audit(code=0), "tracked-data-file", "check", "leads.csv")
 
+    def test_packaged_code_is_a_lead(self):
+        self.start_repo()
+        self.write("vendor-wheels/driver-1.0-py3-none-any.whl", b"PK\x03\x04")
+        self.commit()
+        self.assert_found(self.run_audit(code=0), "tracked-data-file", "check", "driver-1.0", "publisher")
+
     def test_deleted_database_is_still_reported_from_history(self):
         self.start_repo()
         self.database("old.sqlite3")
@@ -224,6 +230,17 @@ class TopologyTests(GitCase):
                                                "      - run: flake8 --ignore=E501\n      - run: pytest\n")
         self.commit()
         self.assert_clear(self.run_audit(code=0), "tests-left-out")
+
+    def test_test_file_filtered_out_of_a_list_is_reported(self):
+        self.start_repo()
+        self.write(".github/workflows/ci.yml", "jobs:\n  t:\n    steps:\n      - run: |\n"
+                                               "          files=$(ls tests/*.py | grep -v web)\n          python run.py $files\n"
+                                               "          files=$(echo \"$files\" | grep -v '^tests.slow$')\n"
+                                               "          names=$(ls src | grep -v draft)\n")
+        self.commit()
+        report = self.run_audit(code=0)
+        self.assertEqual([f["line"] for f in self.found(report, "tests-left-out", "check")], [5, 7])
+        self.assert_found(report, "tests-left-out", "check", "grep -v web", "^tests.slow$")
 
     def test_test_command_that_cannot_fail_is_a_failure(self):
         self.start_repo()
@@ -294,7 +311,7 @@ class SpecTests(ScriptCase):
         self.assert_found(self.run_audit(code=1), "missing-section", "fail", "7.2")
 
     def test_section_of_another_document_is_not_our_section(self):
-        self.write("PRD.md", "# Plan\n\n## 1. Scope\n\nSection 13 of the AGPL and GDPR section 17 apply.\n\n## 2. Limits\n\nDone.\n")
+        self.write("PRD.md", "# Plan\n\n## 1. Scope\n\nSection 13 of the AGPL and GDPR section 17 apply, and so do v2.2 section 48 and `old.md` section 50.\n\n## 2. Limits\n\nDone.\n")
         self.assert_clear(self.run_audit(code=0), "missing-section")
 
     def test_decision_record_that_nobody_wrote_fails(self):
@@ -367,13 +384,28 @@ class StaticTests(ScriptCase):
         self.write("notes.txt", "hello")
         self.assertIn("source", self.run_audit(code=2).stderr)
 
-    def test_setting_that_stays_on_the_connection_fails(self):
+    def test_setting_that_stays_on_a_shared_connection_fails(self):
+        self.write("app/pool.py", "from psycopg_pool import ConnectionPool\n")
         for body in ("db.execute('SET search_path TO ' + tenant)\n",
                      "db.execute(f\"SET app.tenant_id = '{tenant}'\")\n",
                      "db.execute('SET ROLE ' + tenant)\n",
                      "db.execute(\"select set_config('app.tenant_id', %s, false)\", [tenant])\n"):
             with self.subTest(body=body):
                 self.assert_found(self.scan("app/db.py", body, code=1), "session-setting", "fail", "app/db.py")
+
+    def test_same_setting_is_a_lead_when_nothing_shows_a_shared_connection(self):
+        report = self.scan("app/db.py", "from concurrent.futures import ThreadPoolExecutor as Pool\npool = Pool()\n"
+                                        "conn = open_one()\nconn.execute('SET search_path TO ' + tenant)\n", code=0)
+        self.assert_found(report, "session-setting", "check", "share")
+
+    def test_ways_to_share_a_connection_are_known(self):
+        body = "db.execute('SET search_path TO ' + tenant)\n"
+        for name, text in (("deploy.yml", "image: edoburu/pgbouncer\n"), ("m.py", "engine = create_engine(url)\n"), ("s.py", "CONN_MAX_AGE = 600\n"),
+                           ("k.js", "const db = knex({client: 'pg'})\n"), ("p.ts", "const pool = new Pool({max: 5})\n")):
+            with self.subTest(text=text):
+                self.write(name, text)
+                self.assert_found(self.scan("app/db.py", body, code=1), "session-setting", "fail")
+                (self.root / name).unlink()
 
     def test_setting_that_ends_with_the_transaction_passes(self):
         report = self.scan("app/db.py", '"""SET search_path = x would leak here."""\n'
@@ -385,7 +417,7 @@ class StaticTests(ScriptCase):
         self.assert_clear(report, "session-setting")
 
     def test_same_rule_in_typescript(self):
-        report = self.scan("src/db.ts", "await db.query(`SET search_path TO ${tenant}`)\n", code=1)
+        report = self.scan("src/db.ts", "const db = new Pool({})\nawait db.query(`SET search_path TO ${tenant}`)\n", code=1)
         self.assert_found(report, "session-setting", "fail", "src/db.ts")
 
     def test_migration_may_set_the_search_path(self):
@@ -409,6 +441,13 @@ class StaticTests(ScriptCase):
             with self.subTest(body=body):
                 self.assert_found(self.scan(rel, body, code=1), "unverified-connection", "fail", rel)
                 (self.root / rel).unlink()
+
+    def test_weak_default_for_a_missing_setting_fails(self):
+        for body in ("mode = options.get('sslmode', 'prefer')\n", "def connect(host, *, sslmode='allow'):\n    pass\n",
+                     "mode = options.pop('sslmode', None) or 'prefer'\n", "psycopg.connect(host=h, sslmode='disable')\n",
+                     "settings = {'host': h, 'sslmode': 'prefer'}\n"):
+            with self.subTest(body=body):
+                self.assert_found(self.scan("a.py", body, code=1), "unverified-connection", "fail", "a.py")
 
     def test_encrypted_but_unverified_is_a_lead(self):
         report = self.scan("a.py", "dsn = 'postgresql://db.example.com/x?sslmode=require'\n", code=0)
@@ -442,6 +481,12 @@ class StaticTests(ScriptCase):
         self.write("b.ts", "const r = await fetch(req.query.url)\n")
         report = self.scan("a.py", "def f(url):\n    return requests.get(url)\n", code=0)
         self.assertEqual(len(self.found(report, "steerable-fetch", "check")), 2)
+
+    def test_one_fetch_is_reported_once_and_a_page_in_the_browser_not_at_all(self):
+        self.write("page.html", "<script>\nfetch(path)\n</script>\n")
+        report = self.scan("a.py", "import urllib.request\ndef f(url):\n    req = urllib.request.Request(url)\n"
+                                   "    return urllib.request.urlopen(req)\n", code=0)
+        self.assertEqual([f["line"] for f in self.found(report, "steerable-fetch")], [3])
 
     def test_fetch_of_a_fixed_host_or_with_an_address_check_passes(self):
         self.write("b.ts", "await fetch(`https://api.example.com/v1/${id}`)\nawait fetch('/api/x')\n")
@@ -553,6 +598,18 @@ class LicenceTests(ScriptCase):
         self.write("license_exceptions.json", json.dumps({"allowed": ["MIT", "MPL-2.0"]}))
         self.run_audit(code=0)
 
+    def test_optional_extras_are_named_and_read_when_asked(self):
+        self.write("pyproject.toml", '[project]\nname = "x"\ndependencies = []\n\n[project.optional-dependencies]\npg = ["alpha"]\n')
+        self.install("alpha", License_Expression="GPL-3.0-only")
+        report = self.run_audit(code=0)
+        self.assertTrue(any("pg" in note for note in report["not_checked"]), report["not_checked"])
+        self.assert_found(self.run_audit("--extra", "pg", code=1), "licence-not-allowed", "fail", "alpha")
+        self.assertIn("nope", self.run_audit("--extra", "nope", code=2).stderr)
+
+    def test_report_says_how_many_packages_were_read(self):
+        self.project()
+        self.assertTrue(any(note.startswith("0 package") for note in self.run_audit(code=0)["checked"]))
+
     def test_requirements_file_is_read(self):
         self.write("requirements.txt", "# pinned\nalpha==1.0 \\\n    --hash=sha256:00\n-r more.txt\n")
         self.write("more.txt", "beta==2\n")
@@ -657,6 +714,10 @@ class CiTests(ScriptCase):
         self.write("Dockerfile", f"FROM python@{DIGEST}\nRUN pip install \\\n# web\n    flask\nUSER app\n")
         self.assert_found(self.run_audit(code=0), "unhashed-install", "check", "flask")
 
+    def test_installing_the_project_brings_its_packages_in_unchecked(self):
+        report = self.workflow("      - run: pip install --no-cache-dir \".[postgres]\"\n", code=0)
+        self.assert_found(report, "unhashed-install", "check", "postgres")
+
     def test_installing_the_project_itself_is_not_flagged(self):
         self.assert_clear(self.workflow("      - run: pip install --no-deps -e .\n", code=0), "unhashed-install")
 
@@ -684,6 +745,22 @@ class OutputTests(ScriptCase):
         result = self.plain()
         self.assertEqual(result.returncode, 0)
         self.assertIn("only", result.stdout)
+
+    def test_each_report_says_how_much_it_read(self):
+        self.write("Dockerfile", "FROM scratch\nUSER app\n")
+        self.write("a.py", "x = 1\n")
+        self.write("README.md", "# X\n\nText.\n")
+        for script, words in (("audit_ci_supply_chain.py", "1 workflow"), ("audit_db_and_network_static.py", "1 source"),
+                              ("audit_spec_integrity.py", "1 Markdown")):
+            with self.subTest(script=script):
+                self.script = script
+                self.assertIn(f"Read: {words}", self.plain().stdout)
+
+    def test_same_lead_on_many_lines_takes_one_row(self):
+        self.write(".github/workflows/ci.yml", "permissions: {}\njobs:\n  t:\n    steps:\n" + "      - run: npm install\n" * 3)
+        result = self.plain()
+        self.assertEqual(result.stdout.count("| CHECK |"), 1)
+        self.assertIn("ci.yml:5, 6, 7", result.stdout)
 
     def test_json_file_and_summary_together(self):
         self.write("Dockerfile", "FROM python:3\nUSER app\n")

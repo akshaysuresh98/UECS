@@ -22,6 +22,8 @@ SOURCE = {".py", *SCRIPT_FILES}
 STAYS = re.compile(r"(?:^|;)\s*(?:SET\s+(?:SESSION\s+)?(?:ROLE\b|(?:[A-Za-z_]+\.[A-Za-z_]\w*)\s*(?:=|(?i:to)\b))"
                    r"|(?i:set\s+(?:session\s+)?(?:search_path|(?:app|request|jwt|tenant|rls|auth|session)\.[a-z_]\w*)\s*(?:=|to\b)))")
 STAYS_CALL = re.compile(r"set_config\s*\(.*,\s*false\s*\)", re.I | re.S)
+SHARED = re.compile(r"pgbouncer|pgpool|-pooler\.|ConnectionPool|create_(?:async_)?(?:pool|engine)\b|CONN_MAX_AGE|\bnew Pool\(|\bknex\(|PrismaClient"
+                    r"|new Sequelize|new DataSource\(|from [\"']postgres[\"']")  # ways to hand one connection to many requests
 SKIPS_RULES = re.compile(r"service_role|SUPABASE_SECRET|sb_secret_|\bBYPASSRLS\b", re.I)
 IN_BROWSER = re.compile(r"\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC|NUXT_PUBLIC)_\w*(?:SERVICE_ROLE|SECRET)\w*", re.I)
 SSLMODE = re.compile(r"sslmode[\"']?\s*[=:]\s*[\"']?(disable|allow|prefer|require)\b", re.I)
@@ -103,12 +105,33 @@ class Scan:
                      "Fetches an address from a variable, and nothing in this file checks where it leads", line)
 
 
+def sslmodes(node):
+    """Values that Python code gives to sslmode: in a call, a dict, a default, or after "or"."""
+    def named(key):
+        return is_text(key) and key.value.lower() in {"sslmode", "pgsslmode"}
+
+    if isinstance(node, ast.Dict):
+        yield from (value for key, value in zip(node.keys, node.values) if named(key))
+    elif isinstance(node, ast.Call):
+        yield from (k.value for k in node.keywords if k.arg == "sslmode")
+        if len(node.args) == 2 and named(node.args[0]):
+            yield node.args[1]
+    elif isinstance(node, ast.arguments):
+        plain = [*node.posonlyargs, *node.args]
+        yield from (value for arg, value in [*zip(plain[len(plain) - len(node.defaults):], node.defaults), *zip(node.kwonlyargs, node.kw_defaults)]
+                    if arg.arg == "sslmode")
+    elif isinstance(node, ast.BoolOp) and any(named(n) for value in node.values[:-1] for n in ast.walk(value)):
+        yield node.values[-1]
+
+
 def scan_python(scan, tree):
     comments = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr) and is_text(n.value)}
     inside = {id(v) for n in ast.walk(tree) if isinstance(n, ast.JoinedStr) for v in ast.walk(n) if v is not n}
-    web = set()
+    web, prepared = set(), set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) and dotted(node.value.func).split(".")[-1] == "Request":
+            prepared.update(t.id for t in node.targets if isinstance(t, ast.Name))  # judged where it is built
+        elif isinstance(node, ast.Import):
             web.update(a.asname or a.name for a in node.names if a.name in WEB_MODULES)
         elif isinstance(node, ast.ImportFrom) and node.module in WEB_MODULES:
             web.update(a.asname or a.name for a in node.names if a.name in WEB_CALLS)
@@ -126,6 +149,10 @@ def scan_python(scan, tree):
             scan.bind(text, line)
         elif isinstance(node, (ast.Name, ast.Attribute)):
             scan.keys(node.id if isinstance(node, ast.Name) else node.attr, line)
+        for value in sslmodes(node):
+            if is_text(value):
+                near = [n.value for n in ast.walk(node) if is_text(n)] if isinstance(node, (ast.Call, ast.Dict)) else []
+                scan.connection(f"sslmode={value.value} {' '.join(near)}", value.lineno)
         if isinstance(node, ast.Assign):
             for target in node.targets:
                 if isinstance(target, ast.Attribute) and target.attr == "check_hostname" and getattr(node.value, "value", None) is False:
@@ -133,10 +160,10 @@ def scan_python(scan, tree):
         if isinstance(node, (ast.Name, ast.Attribute)) and dotted(node).split(".")[-1] == "CERT_NONE":
             scan.add("unverified-connection", "fail", "DATA-17", "The server's certificate is not checked", line)
         if isinstance(node, ast.Call):
-            python_call(scan, node, dotted(node.func), web, line)
+            python_call(scan, node, dotted(node.func), web, prepared, line)
 
 
-def python_call(scan, node, name, web, line):
+def python_call(scan, node, name, web, prepared, line):
     keywords = {k.arg: k.value for k in node.keywords}
     if name.endswith("_create_unverified_context") or getattr(keywords.get("verify"), "value", None) is False:
         scan.add("unverified-connection", "fail", "DATA-17", "The server's certificate is not checked", line)
@@ -158,7 +185,7 @@ def python_call(scan, node, name, web, line):
     if called:
         position = 1 if last in {"request", "stream"} and len(node.args) > 1 else 0
         address = keywords.get("url") or (node.args[position] if len(node.args) > position else None)
-        if address is not None and not is_text(address) and not fixed_host(address):
+        if address is not None and not is_text(address) and not fixed_host(address) and dotted(address) not in prepared:
             scan.fetch(line)
 
 
@@ -182,12 +209,12 @@ def scan_script(scan):
                 name = next(filter(None, match.groups()))
                 scan.add("unsafe-call", "check", "SEC-24" if pattern is DRAWS else "SEC-15",
                          f"{'new Function' if name == 'Function' else name} {message}", line)
-        if FETCH_JS.search(text):
+        if FETCH_JS.search(text) and not scan.rel.endswith(".html"):  # a page fetches from the visitor's own network
             scan.fetch(line)
 
 
 def audit(root, args, report):
-    checked = left_out = 0
+    checked, left_out, shared = 0, 0, False
     for path, rel in common.walk(root, SOURCE | SETTINGS, (".env",)):
         code = path.suffix.lower() in SOURCE
         if common.is_test_path(rel) and not args.include_tests:
@@ -196,6 +223,7 @@ def audit(root, args, report):
         text = common.read_text(path, report, rel)
         if text is None:
             continue
+        shared = shared or bool(SHARED.search(text))
         scan = Scan(rel, text, report)
         if path.suffix.lower() == ".py":
             try:
@@ -213,8 +241,13 @@ def audit(root, args, report):
                     if IN_BROWSER.search(content):
                         scan.keys(content, line)
         checked += code
+    for finding in report.findings:
+        if finding["rule"] == "session-setting" and not shared:
+            finding.update(level="check", message="This setting stays on the connection. Confirm that no pool or pooler lets two requests share it, "
+                                                  "or use SET LOCAL or set_config(..., true)")
     if not checked and not left_out:
         raise common.AuditError("no Python, JavaScript, or TypeScript source found")
+    report.count(checked, "source file(s)")
     if left_out:
         report.skip(f"{left_out} test file(s). Add --include-tests to read them")
     report.skip("Other languages, SQL files, and whether a lead can be reached. Trace each one before you report it (SEC-42)")

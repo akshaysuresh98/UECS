@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the licence of every package that ships with the product (GOV-03).
 
-Usage: python3 scripts/audit_licenses.py [folder] [--site-packages DIR] [--json FILE]
+Usage: python3 scripts/audit_licenses.py [folder] [--extra NAME] [--site-packages DIR] [--json FILE]
 Exit code: 0 all allowed, 1 a licence is not allowed or not known, 2 could not check.
 
 Python licences come from the installed packages, because most Python lockfiles do not record them. The
@@ -111,7 +111,7 @@ def requirement(text, asked=()):
     return plain(match.group(1)), tuple(plain(e) for e in (match.group(2) or "").split(",") if e.strip()), "" if extra else condition
 
 
-def python_needs(root, report):
+def python_needs(root, extras, report):
     """The declared runtime packages, or None when no Python dependency file exists."""
     needs, found = set(), False
     path = root / "pyproject.toml"
@@ -123,6 +123,15 @@ def python_needs(root, report):
         if "dependencies" in data.get("project", {}):
             found = True
             needs.update(map(requirement, data["project"]["dependencies"]))
+        optional = {plain(n): lines for n, lines in data.get("project", {}).get("optional-dependencies", {}).items()}
+        if extras - set(optional):
+            raise common.AuditError(f"pyproject.toml has no extra named {', '.join(sorted(extras - set(optional)))}")
+        for name, lines in sorted(optional.items()):
+            if name in extras:
+                found = True
+                needs.update(map(requirement, lines))
+            else:
+                report.skip(f"The optional extra {name}. If the product ships with it, add --extra {name}")
         poetry = data.get("tool", {}).get("poetry", {}).get("dependencies")
         if poetry is not None:
             found = True
@@ -222,12 +231,13 @@ def load_rules(root):
 
 def audit(root, args, report):
     allowed, exceptions = load_rules(root)
-    needs = python_needs(root, report)
+    needs = python_needs(root, set(map(plain, args.extra)), report)
     lock = root / "package-lock.json"
     if needs is None and not lock.is_file():
         raise common.AuditError("no Python or npm dependency file found at the top of the folder")
     packages = [("Python", *p) for p in python_licences(root, needs, args.site_packages, report)] if needs is not None else []
     packages += [("npm", *p) for p in node_licences(lock)] if lock.is_file() else []
+    report.count(len(packages), "package(s)")
     for kind, name, version, licence, reason in packages:
         excepted = exceptions.get(plain(name))
         label = f"{name} {version}".strip()
@@ -248,4 +258,5 @@ def audit(root, args, report):
 
 if __name__ == "__main__":
     sys.exit(common.main("audit_licenses.py", __doc__.splitlines()[0], audit,
-                         [(["--site-packages"], {"metavar": "DIR", "type": Path, "help": "where the project's packages are installed"})]))
+                         [(["--extra"], {"metavar": "NAME", "action": "append", "default": [], "help": "also read this optional extra"}),
+                          (["--site-packages"], {"metavar": "DIR", "type": Path, "help": "where the project's packages are installed"})]))

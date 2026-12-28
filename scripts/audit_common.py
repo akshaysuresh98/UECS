@@ -24,7 +24,7 @@ class Report:
 
     def __init__(self, script, root):
         self.script, self.root = script, root
-        self.findings, self.not_checked, self.accepted = [], [], 0
+        self.findings, self.checked, self.not_checked, self.accepted = [], [], [], 0
 
     def add(self, rule, level, test, message, file="", line=0):
         self.findings.append({"rule": rule, "level": level, "test": test, "file": file, "line": line, "message": message})
@@ -33,25 +33,35 @@ class Report:
         if note not in self.not_checked:
             self.not_checked.append(note)
 
+    def count(self, number, what):
+        """Say how much was read, so that an empty run is not taken for a clean one."""
+        self.checked.append(f"{number} {what}")
+
     def data(self):
         order = {"fail": 0, "check": 1}
         findings = sorted(self.findings, key=lambda f: (order[f["level"]], f["file"], f["line"], f["rule"], f["message"]))
         return {"script": self.script, "root": str(self.root), "findings": findings,
                 "result": "FAIL" if any(f["level"] == "fail" for f in findings) else "PASS",
-                "accepted": self.accepted, "not_checked": self.not_checked}
+                "accepted": self.accepted, "checked": self.checked, "not_checked": self.not_checked}
 
     def markdown(self):
         data = self.data()
         fails = sum(f["level"] == "fail" for f in data["findings"])
         leads = len(data["findings"]) - fails
         out = [f"# {self.script}: {data['result']}", "",
-               f"{fails} certain fault(s), {leads} lead(s) for a person to check, {self.accepted} accepted with a reason.", ""]
+               f"{fails} certain fault(s), {leads} lead(s) for a person to check, {self.accepted} accepted with a reason."]
+        if self.checked:
+            out.append(f"Read: {', '.join(self.checked)}.")
+        out.append("")
         if data["findings"]:
             out += ["| Level | Where | What | Test |", "|---|---|---|---|"]
+            rows = {}  # the same finding on many lines of a file takes one row
             for f in data["findings"]:
-                where = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
-                message = f["message"].replace("|", "\\|").replace("\n", " ")
-                out.append(f"| {f['level'].upper()} | {where} | {message} | {f['test']} |")
+                rows.setdefault((f["level"], f["file"], f["message"], f["test"]), []).append(f["line"])
+            for (level, file, message, test), lines in rows.items():
+                where = f"{file}:{', '.join(map(str, lines))}" if any(lines) else file
+                message = message.replace("|", "\\|").replace("\n", " ")
+                out.append(f"| {level.upper()} | {where} | {message} | {test} |")
             out.append("")
         if self.not_checked:
             out += ["Not checked:", "", *(f"- {note}" for note in self.not_checked), ""]

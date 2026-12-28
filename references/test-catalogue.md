@@ -78,5 +78,5 @@ From the skill folder, run `python3 scripts/<name> <project folder>`. Add `--jso
 
 - **Exit code 0** means no certain fault, **1** means at least one, and **2** means that it could not check. Never report 2 as a pass.
 - **FAIL** lines are certain faults. **CHECK** lines are leads: trace each one before it goes in a report ([how](code-reading.md#step-6-try-to-prove-each-finding-wrong)).
-- Read the "Not checked" list out with the result. A pass covers only the rules in that script, so the test it helps with stays NOT TESTED until the other steps are done.
+- Read out what the script read and its "Not checked" list with the result. The licence script leaves out optional extras unless you name them with `--extra`. A pass covers only the rules in that script, so the test it helps with stays NOT TESTED until the other steps are done.
 - To accept a line in the code scan, end it with `uecs-ok:` and the reason. Reviewed data files and licence exceptions go in a JSON file, described at the top of each script.

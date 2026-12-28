@@ -99,9 +99,9 @@ def check_sections(doc, report):
         return  # headings carry no numbers, so a number here must mean another document
     for number, line in enumerate(doc.prose, 1):
         for match in SECTION.finditer(line):
-            before, wanted, elsewhere = (match.group(1) or "").strip(" (,;:"), match.group(2), match.group(3)
-            named = before and before.lower() not in NOT_A_SOURCE and (before[0].isupper() or before[0].isdigit())
-            if elsewhere or named or wanted in known:
+            before, wanted, elsewhere = (match.group(1) or "").strip(" (,;:`\"'"), match.group(2), match.group(3)
+            named = before and before.lower() not in NOT_A_SOURCE and (before[0].isupper() or re.search(r"\d|\.\w{2,4}\b", before))  # GDPR, v2.2, old.md
+            if elsewhere or named or wanted in known or "\u00a0" in (match.group(1) or ""):  # that is a code span, such as a file name
                 continue
             report.add("missing-section", "fail", "ARCH-03", f"Refers to section {wanted}, which this document does not have", doc.rel, number)
 
@@ -190,6 +190,7 @@ def audit(root, args, report):
             documents[path.resolve()] = Document(rel, text)
     if not documents:
         raise common.AuditError("no Markdown document found")
+    report.count(len(documents), "Markdown document(s)")
     for doc in documents.values():
         check_links(doc, documents, root, report)
         check_sections(doc, report)

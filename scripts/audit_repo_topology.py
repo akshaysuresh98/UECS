@@ -22,12 +22,14 @@ sys.dont_write_bytecode = True
 import audit_common as common  # noqa: E402
 
 DATA_FILE = re.compile(r"\.(db3?|sqlite3?|duckdb|mdb|dump|bak|zip|7z|rar|tar|tgz|tbz2|txz|gz|bz2|xz)$", re.I)
+PACKAGED = re.compile(r"\.(whl|egg|jar|war|nupkg|gem|crate)$", re.I)
 TABLE_FILE = re.compile(r"\.(csv|tsv|xlsx?|parquet)$", re.I)
 SQLITE = b"SQLite format 3\0"
 NOT_PACKAGES = {"tests", "test", "docs", "examples", "migrations", "versions", "fixtures", "scripts", "e2e"}
 RUNNER = re.compile(r"\b(pytest|py\.test|unittest|vitest|jest|mocha|tox|nox|(?:npm|pnpm|yarn)(?: run)? test|go test|cargo test)\b")
 LEFT_OUT = re.compile(r"--ignore(?:-glob)?[= ]\S+|--deselect[= ]\S+|-[km][= ]?[\"']?[^\"']*\bnot\b[^\"']*[\"']?"
                       r"|--exclude[= ]\S+|--testPathIgnorePatterns[= ]\S+")
+FILTERED = re.compile(r"\|\s*(grep\s+-\w*v\w*\s+(?:'[^']*'|\"[^\"]*\"|[^\s|)]+))")  # a list of test files with some taken out
 OPTIONS = [(["--reviewed"], {"metavar": "FILE", "type": Path, "help": "JSON list of data files somebody opened and checked"})]
 
 
@@ -119,7 +121,7 @@ def check_data_files(files, root, reviewed, report):
             continue
         with full.open("rb") as handle:
             database = handle.read(16) == SQLITE
-        if not (database or DATA_FILE.search(path) or TABLE_FILE.search(path)):
+        if not (database or DATA_FILE.search(path) or PACKAGED.search(path) or TABLE_FILE.search(path)):
             continue
         note = ""
         if path in reviewed:
@@ -127,10 +129,11 @@ def check_data_files(files, root, reviewed, report):
                 report.accepted += 1
                 continue
             note = " It changed since somebody reviewed it."
-        sure = database or not TABLE_FILE.search(path)
+        sure = database or DATA_FILE.search(path)
+        advice = "Confirm where it came from, and compare its hash with the publisher's" if PACKAGED.search(path) else \
+            "Open it offline: secret scanners read text and skip what is inside"
         report.add("tracked-data-file", "fail" if sure else "check", "OPS-26",
-                   f"{'Database' if database else 'Data file or archive'} in version control, {size} bytes.{note} "
-                   "Open it offline: secret scanners read text and skip what is inside", path)
+                   f"{'Database' if database else 'Packaged code' if PACKAGED.search(path) else 'Data file or archive'} in version control, {size} bytes.{note} {advice}", path)
     past = git(root, "log", "--all", "--diff-filter=A", "--name-only", "--format=")[1]
     for path in sorted({p for p in past.splitlines() if DATA_FILE.search(p)} - set(files)):
         if not common.is_fixture_path(path):
@@ -164,10 +167,12 @@ def check_test_setup(root, workflows, report):
     for rel, number, command in commands:
         if re.search(r"\|\|\s*(true|:|exit 0)\b|;\s*(true|exit 0)\s*$", command):
             report.add("tests-cannot-fail", "fail", "CORE-26", f"This test command always succeeds: {command.strip()[:100]}", rel, number)
-    for rel, number, options in [*commands, *test_settings(root, report)]:
-        for found in LEFT_OUT.findall(options):
-            report.add("tests-left-out", "check", "CORE-26",
-                       f"Tests are left out here: {found.strip()}. Confirm that they run somewhere else", rel, number)
+    lists = [(rel, n, match.group(1)) for rel, text in workflows for n, command in common.run_commands(text)
+             for match in FILTERED.finditer(command) if "test" in command[:match.end()].lower()]
+    options = [(rel, n, found) for rel, n, text in [*commands, *test_settings(root, report)] for found in LEFT_OUT.findall(text)]
+    for rel, number, found in [*options, *lists]:
+        report.add("tests-left-out", "check", "CORE-26",
+                   f"Tests are left out here: {found.strip()}. Confirm that they run somewhere else", rel, number)
 
 
 def numbers(text):
