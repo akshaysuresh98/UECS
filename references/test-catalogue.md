@@ -14,7 +14,7 @@ UECS principle: no software is production-ready just because its features work. 
 | 4 | Infrastructure and operations | [tests-infrastructure-operations.md](tests-infrastructure-operations.md) | OPS-01 to OPS-27 |
 | 5 | User experience and accessibility | [tests-ux-accessibility.md](tests-ux-accessibility.md) | UX-01 to UX-13 |
 | 6 | Data and database | [tests-data.md](tests-data.md) | DATA-01 to DATA-20 |
-| 7 | AI and agentic systems | [tests-ai-agents.md](tests-ai-agents.md) | AI-01 to AI-38, plus detailed steps for MCP servers |
+| 7 | AI and agentic systems | [tests-ai-agents.md](tests-ai-agents.md) | AI-01 to AI-43, plus detailed steps for MCP servers and durable execution, context provenance, knowledge graphs, coding-agent workspaces, and multimodal alignment |
 | 8 | Financial and architectural | [tests-cost-architecture.md](tests-cost-architecture.md) | COST-01 to COST-15 |
 | 9 | Reverse engineering and forensics | [tests-reverse-engineering.md](tests-reverse-engineering.md) | RE-01 to RE-12 |
 | 10 | Compliance, governance, and release | [tests-governance-release.md](tests-governance-release.md) | GOV-01 to GOV-16 |
@@ -60,7 +60,7 @@ Run these first. Each has step-by-step instructions in [tests-security.md](tests
 | SEC-13 Payment and money-flow integrity (fake payments) | Trusting the browser's "payment succeeded" lets anyone get paid features free |
 | SEC-04 Authorisation | One missing server check exposes every user's records |
 
-If you offer or connect MCP servers, add AI-29, which has its own [step-by-step procedure](tests-ai-agents.md#ai-29-mcp-servers-and-connectors). If anyone can sign up, add ABUSE-01, ABUSE-02, and ABUSE-14. If customers share a database, add DATA-18. If agents need approval to act, add AI-36.
+If you offer or connect MCP servers, add AI-29, which has its own [step-by-step procedure](tests-ai-agents.md#ai-29-mcp-servers-and-connectors). For resumable workflows, derived context, knowledge graphs, coding agents or multimodal retrieval, apply AI-39 through AI-43 when their applicability conditions hold. If anyone can sign up, add ABUSE-01, ABUSE-02, and ABUSE-14. If customers share a database, add DATA-18. If agents need approval to act, add AI-36.
 
 ## Audit scripts
 
