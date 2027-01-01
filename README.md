@@ -21,7 +21,7 @@ UECS turns each of these into a rule with a named correct behavior, and ends eve
 
 ## The test catalogue
 
-UECS has 264 tests in thirteen categories. 74 are the original UECS list; 190 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
+UECS has 269 tests in thirteen categories. 74 are from the original UECS list; 195 were added to fill gaps found by checking current standards and what large software companies review before a launch (ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance). Added tests are marked "(added)" so you can tell them apart.
 
 | # | Category | Tests | Examples of what was added |
 |---|---|---|---|
@@ -31,7 +31,7 @@ UECS has 264 tests in thirteen categories. 74 are the original UECS list; 190 we
 | 4 | Infrastructure and operations | 27 | Data files left in git, graceful shutdown, rollback, canary releases, access review, bad configuration files, ransomware recovery |
 | 5 | UX and accessibility | 13 | Loading and error states, forms, consent and dark patterns, public site check, structured data and AI search |
 | 6 | Data and database | 20 | Customers kept apart over shared connections, late workers, reconciliation with payment providers, deletion everywhere, privacy impact, A/B test validity |
-| 7 | AI and agentic systems | 38 | Approvals that cover one action once, lost answers, jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, agents in CI, stop and undo |
+| 7 | AI and agentic systems | 43 | Approvals that cover one action once, lost answers, jailbreaks, runaway loops, sandbox escape, MCP servers, agent identity, agents in CI, stop and undo |
 | 8 | Financial and architectural | 15 | Spending limits that hold under load, unit economics, cost anomaly alerts, billing accuracy, design review |
 | 9 | Reverse engineering and forensics | 12 | SBOM, signed release artifacts, forensic readiness, mobile package analysis |
 | 10 | Compliance, governance, and release | 16 | Legal compliance (DPDP, GDPR, PCI DSS), contact rules by country, breach notice deadlines, AI inventory, README check, sign-off |
@@ -41,7 +41,7 @@ UECS has 264 tests in thirteen categories. 74 are the original UECS list; 190 we
 
 Every test lists what it proves, how to run it, what counts as pass evidence, and which risk profile requires it. Not every project needs every test: a prototype needs a handful, a payments product in production needs most of them.
 
-Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 264 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
+Start with `references/test-catalogue.md`. For a release, fill in `templates/signoff-checklist.md`, which lists all 269 tests with columns for status, evidence, and owner. To see which tests answer an item in a list such as the OWASP Top 10, and what UECS leaves out, open `references/coverage-map.md`.
 
 ### Before you launch
 
@@ -99,10 +99,11 @@ A mistake in a plan costs an afternoon before the code exists and a month after.
 
 ## Audit scripts
 
-Five scripts find the mechanical faults. They only read, need nothing but Python 3.11 or newer, and never run the code that they check.
+Six scripts find the mechanical faults. They only read, need nothing but Python 3.11 or newer, and never run the code that they check.
 
 ```bash
 python3 scripts/audit_spec_integrity.py ../my-app             # broken references, cut-off tables, numbers that disagree
+python3 scripts/validate_standard.py                       # UECS catalogue IDs, counts, checklist, and local links
 python3 scripts/audit_repo_topology.py ../my-app              # unrelated branches, copied packages, data files in git, tests left out
 python3 scripts/audit_db_and_network_static.py ../my-app      # settings that leak between customers, unverified connections, unsafe calls
 python3 scripts/audit_ci_supply_chain.py ../my-app            # unpinned actions and images, outside code with repository rights
@@ -178,10 +179,10 @@ uecs/
 │   ├── assessment.md
 │   ├── threat-model.md
 │   ├── source-audit.md
-│   └── signoff-checklist.md     #   All 264 tests with status, evidence, owner (generated)
+│   └── signoff-checklist.md     #   All 269 tests with status, evidence, owner (generated)
 ├── evals/                       # Behavior test cases, rubric, and recorded results
 ├── scripts/                     # Python standard library only
-│   ├── validate_skill.py        #   Checks structure, links, headings, counts, and test IDs
+│   ├── validate_standard.py     #   Checks UECS catalogue IDs, counts, generated checklist, and local links
 │   ├── build_signoff.py         #   Rebuilds the sign-off checklist from the test files
 │   ├── package_skill.py         #   Builds a clean uecs.zip
 │   ├── audit_*.py               #   Five read-only checks to run on a project, and their shared part
