@@ -96,7 +96,7 @@ Read only the modules the task needs. Each is one level deep from this file.
 | "Do you cover OWASP, ASVS, CISA, ISO 25010?" | [coverage map](references/coverage-map.md), including what UECS does not cover |
 | Citing a standard or version | [source register](references/source-register.md); recheck living docs before relying on current behavior |
 
-Use [templates](templates/) (assessment, threat model, source audit, [sign-off checklist](templates/signoff-checklist.md)) when a written artifact helps. Do not fill every template for every task.
+Use [templates](templates/assessment.md) (assessment, threat model, source audit, [sign-off checklist](templates/signoff-checklist.md)) when a written artifact helps. Do not fill every template for every task.
 
 ## Audit scripts
 
