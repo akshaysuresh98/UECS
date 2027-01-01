@@ -1,0 +1,984 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uecs.dev/schema/2.0/assurance-record.schema.json",
+  "title": "UECS 2.0 Assurance Record",
+  "description": "Vendor-neutral machine-readable model for an engineering assurance assessment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "standardVersion",
+    "assessment",
+    "domains",
+    "concepts",
+    "requirements",
+    "controls",
+    "tests",
+    "evidence",
+    "findings",
+    "decisions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0.0"
+    },
+    "standardVersion": {
+      "type": "string",
+      "pattern": "^2\\.0(?:\\.[0-9]+)?$"
+    },
+    "assessment": {
+      "$ref": "#/$defs/assessment"
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/domain"
+      }
+    },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/concept"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/control"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/test"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decision"
+      }
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mapping"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extension data. Extensions must not redefine core semantics.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "referenceList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "riskProfile": {
+      "enum": [
+        "prototype",
+        "internal_mvp",
+        "production",
+        "high_impact_autonomous"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "informational"
+      ]
+    },
+    "executionStatus": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked",
+        "not_tested",
+        "not_applicable"
+      ]
+    },
+    "maturity": {
+      "enum": [
+        "not_assessed",
+        "missing",
+        "partial",
+        "implemented",
+        "verified",
+        "production_proven"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "moderate",
+        "high",
+        "independent"
+      ]
+    },
+    "applicability": {
+      "enum": [
+        "required",
+        "recommended",
+        "optional",
+        "not_applicable",
+        "blocked"
+      ]
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organisation": {
+          "type": "string"
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "target",
+        "objective",
+        "profile",
+        "createdAt",
+        "scope",
+        "authority",
+        "owner"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "$ref": "#/$defs/riskProfile"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "included"
+          ],
+          "properties": {
+            "included": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "excluded": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "environments": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "permittedActions"
+          ],
+          "properties": {
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "permittedActions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "prohibitedActions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "expiresAt": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        },
+        "owner": {
+          "$ref": "#/$defs/person"
+        },
+        "systemVersion": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "domainIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "legacyId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string"
+        },
+        "domainIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "relatedConceptIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "deprecated",
+            "superseded"
+          ]
+        },
+        "supersededBy": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "domainIds",
+        "applicability"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "domainIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "conceptIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "riskScenarioIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "criticality": {
+          "$ref": "#/$defs/severity"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/referenceList"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "objective",
+        "kind",
+        "requirementIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "preventive",
+            "detective",
+            "corrective",
+            "compensating"
+          ]
+        },
+        "requirementIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "implementation": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "#/$defs/person"
+        },
+        "maturity": {
+          "$ref": "#/$defs/maturity"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/referenceList"
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "version",
+        "kind",
+        "requirementIds",
+        "applicability",
+        "procedure",
+        "expectedResult"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "legacyId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "domainIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "conceptIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "requirementIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "controlIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "kind": {
+          "enum": [
+            "static",
+            "unit",
+            "component",
+            "integration",
+            "contract",
+            "end_to_end",
+            "performance",
+            "resilience",
+            "security",
+            "adversarial",
+            "data_quality",
+            "model_evaluation",
+            "agent_evaluation",
+            "manual_review",
+            "operational_drill",
+            "governance_review"
+          ]
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "minimumProfile": {
+          "$ref": "#/$defs/riskProfile"
+        },
+        "applicabilityRationale": {
+          "type": "string"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "environment": {
+          "type": "string"
+        },
+        "dataRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "procedure": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "expectedResult": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failureConditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "safetyConstraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "automationLevel": {
+          "enum": [
+            "automated",
+            "assisted",
+            "manual"
+          ]
+        },
+        "dependencies": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "executedAt"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/executionStatus"
+        },
+        "executedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "systemVersion": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/person"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "description",
+        "collectedAt",
+        "confidence",
+        "classification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "source",
+            "test",
+            "runtime",
+            "security",
+            "operational",
+            "governance",
+            "independent"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relatedTestIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "requirementIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "location": {
+          "type": "string",
+          "description": "Secure URI or repository-relative reference; do not embed secrets."
+        },
+        "collectedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "systemVersion": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/person"
+        },
+        "integrityHash": {
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "retention": {
+          "type": "string"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "severity",
+        "status",
+        "description",
+        "requirementIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "in_progress",
+            "mitigated",
+            "resolved",
+            "accepted",
+            "false_positive"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "requirementIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "testIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "likelihood": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "#/$defs/person"
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "residualRisk": {
+          "type": "string"
+        },
+        "verificationEvidenceIds": {
+          "$ref": "#/$defs/referenceList"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "outcome",
+        "rationale",
+        "decidedAt",
+        "decider"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "release_gate",
+            "risk_acceptance",
+            "exception",
+            "scope_approval",
+            "assessment_closure"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "approve",
+            "reject",
+            "conditional_approve",
+            "defer"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "findingIds": {
+          "$ref": "#/$defs/referenceList"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "decidedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "decider": {
+          "$ref": "#/$defs/person"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/referenceList"
+        }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromType",
+        "fromId",
+        "toType",
+        "toId",
+        "relationship"
+      ],
+      "properties": {
+        "fromType": {
+          "enum": [
+            "concept",
+            "requirement",
+            "control",
+            "test",
+            "evidence",
+            "finding",
+            "decision",
+            "source",
+            "domain"
+          ]
+        },
+        "fromId": {
+          "$ref": "#/$defs/id"
+        },
+        "toType": {
+          "enum": [
+            "concept",
+            "requirement",
+            "control",
+            "test",
+            "evidence",
+            "finding",
+            "decision",
+            "source",
+            "domain"
+          ]
+        },
+        "toId": {
+          "$ref": "#/$defs/id"
+        },
+        "relationship": {
+          "enum": [
+            "informs",
+            "mitigates",
+            "verifies",
+            "supports",
+            "contradicts",
+            "derived_from",
+            "supersedes",
+            "belongs_to"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "url",
+        "status",
+        "lastCheckedAt",
+        "usedFor"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "version": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "final",
+            "draft",
+            "beta",
+            "living",
+            "superseded"
+          ]
+        },
+        "lastCheckedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "usedFor": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
