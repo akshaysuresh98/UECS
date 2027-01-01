@@ -79,7 +79,7 @@ Read only the modules the task needs. Each is one level deep from this file.
 | App built with AI tools or vibe-coded | [AI-built apps](references/ai-built-apps.md), then the modules it points to |
 | You have the source code; is this finding real; where else is this bug; which scanner to use | [reading the code](references/code-reading.md): map, follow, question, prove, repeat |
 | Launch, first release, or "what blocks us?" | [launch tests](references/tests-launch.md): stop-ship list first, then which tests belong at which gate |
-| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 264 tests in 13 categories, each with steps, pass evidence, and when it is required |
+| Full test plan, sign-off, or a named test (load, pen test, WCAG, backups, AI evals) | [test catalogue](references/test-catalogue.md): 269 tests in 13 categories, each with steps, pass evidence, and when it is required |
 | Closing work on security, customer separation, billing, or concurrency | [tests that try to break it](agents/adversarial-qa-breaker.md) |
 | Open sign-up, payments, free tiers, messaging, or user content that people could misuse | [abuse, fraud, and safety tests](references/tests-abuse-safety.md) |
 | Leaked API keys, rate limiting, fake payments | [top tests with detailed steps](references/tests-security.md#detailed-steps-for-the-top-tests) |
