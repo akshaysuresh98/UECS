@@ -4,8 +4,8 @@
 
 Extracted from all 13 detailed test-category files on branch `uecs-2.0-architecture` (based on `claude/uecs-v2`).
 
-- UECS test rows extracted: **264**.
-- Unique test IDs: **264**.
+- UECS test rows extracted: **269**.
+- Unique test IDs: **269**.
 - Duplicate test IDs found: **0**.
 - This file lists named UECS tests only. It does not pretend that the separate 460-concept catalogue has been merged or deduplicated.
 
@@ -29,7 +29,7 @@ Extracted from all 13 detailed test-category files on branch `uecs-2.0-architect
 - **ABUSE-14** — Abuse monitoring and loss limits
 - **ABUSE-15** — Scalping, inventory, and vote manipulation testing
 
-### ai-agents (38)
+### ai-agents (43)
 
 - **AI-01** — AI model evaluation
 - **AI-02** — Hallucination testing
@@ -69,6 +69,11 @@ Extracted from all 13 detailed test-category files on branch `uecs-2.0-architect
 - **AI-36** — Approval binding and approval screen testing
 - **AI-37** — Outside change with an unknown result
 - **AI-38** — Scoring and missing-data testing
+- **AI-39** — Durable agent execution and checkpoint recovery
+- **AI-40** — Context provenance, freshness and invalidation
+- **AI-41** — Knowledge graph integrity and entity resolution
+- **AI-42** — Coding-agent workspace and change isolation
+- **AI-43** — Multimodal alignment and cross-modal retrieval
 
 ### spec-and-docs (4)
 
@@ -335,7 +340,7 @@ The exact original 460-item numbered list must be supplied or made available as 
 | Category | Tests |
 |---|---:|
 | abuse-safety | 15 |
-| ai-agents | 38 |
+| ai-agents | 43 |
 | spec-and-docs | 4 |
 | core | 27 |
 | cost-architecture | 15 |
@@ -347,4 +352,4 @@ The exact original 460-item numbered list must be supplied or made available as 
 | reverse-engineering | 12 |
 | security | 45 |
 | ux-accessibility | 13 |
-| **Total** | **264** |
+| **Total** | **269** |
