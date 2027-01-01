@@ -103,7 +103,7 @@ Do not bypass access controls, evade monitoring/rate limits, extract credentials
 
 ## Test catalogue and sign-off
 
-UECS defines 264 named tests in thirteen categories. 74 come from the original UECS list; 190 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
+UECS defines 269 named tests in thirteen categories. 74 come from the original UECS list; 195 were added to close gaps against ISO/IEC 25010:2023, the OWASP lists for web, API, AI, agent, MCP, pipeline, and automated abuse risks, WCAG 2.2, NIST, Microsoft and CISA secure-development practice, Google and AWS launch reviews, and OpenAI, Anthropic, and xAI evaluation guidance. Each test states what it proves, how to run it, what counts as pass evidence, and the lowest risk profile that requires it.
 
 | # | Category | Tests (original + added) |
 |---|---|---|
@@ -113,7 +113,7 @@ UECS defines 264 named tests in thirteen categories. 74 come from the original U
 | 4 | Infrastructure and operations | 27 (9 + 18) |
 | 5 | UX and accessibility | 13 (6 + 7) |
 | 6 | Data and database | 20 (6 + 14) |
-| 7 | AI and agentic systems | 38 (12 + 26) |
+| 7 | AI and agentic systems | 43 (12 + 31) |
 | 8 | Financial and architectural | 15 (7 + 8) |
 | 9 | Reverse engineering and forensics | 12 (7 + 5) |
 | 10 | Compliance, governance, and release | 16 (0 + 16) |
