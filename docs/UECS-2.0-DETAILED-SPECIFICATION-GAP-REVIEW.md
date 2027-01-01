@@ -167,3 +167,16 @@ This count describes the 15 gap-review candidates only. It is not a count of all
 ## 7. Non-claims
 
 This review does not assert that the tests have been run, that any product passes them, or that UECS is a certification. It evaluates the content of the inspected UECS test specifications and linked procedures only.
+
+
+## 10. Adoption update — AI-39 through AI-43
+
+The five previously provisional candidates have now been specified and added to the official AI and agentic test table on `uecs-2.0-architecture`:
+
+- AI-39 — Durable agent execution and checkpoint recovery.
+- AI-40 — Context provenance, freshness and invalidation.
+- AI-41 — Knowledge graph integrity and entity resolution.
+- AI-42 — Coding-agent workspace and change isolation.
+- AI-43 — Multimodal alignment and cross-modal retrieval.
+
+Their detailed procedures are in [steps-agent-infrastructure.md](../references/steps-agent-infrastructure.md). The official inventory is now 269 tests (43 AI/agentic tests). This is a specification addition, not execution evidence or product certification. The existing-test amendments include DATA-20 graph merge/unmerge propagation and OPS-18 parent/child agent trace correlation. The review dispositions above remain historical findings from the first review; this section records the subsequent adoption decision.
