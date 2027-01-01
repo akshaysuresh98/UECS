@@ -146,3 +146,8 @@ The 459 figure is a **label-level provisional count**, not a claim that 459 dist
 - No external standards mapping is asserted here.
 - No claims are made that the mapped tests have been executed.
 - The four parts preserve the source numbering and are the authoritative working mapping until detailed-specification review is complete.
+
+
+## Test-specification adoption update
+
+Following the detailed specification review, five new tests were adopted on branch `uecs-2.0-architecture`: AI-39 through AI-43. The test inventory therefore increases from 264 to 269 (AI/agentic category: 43). These additions are specification-level changes; no claim is made that the tests have been executed or that any product has passed them. See [the detailed adoption review](UECS-2.0-DETAILED-SPECIFICATION-GAP-REVIEW.md#10-adoption-update--ai-39-through-ai-43).
