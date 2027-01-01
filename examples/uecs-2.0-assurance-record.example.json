@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "2.0.0",
+  "standardVersion": "2.0.0",
+  "assessment": {
+    "id": "ASM-EXAMPLE-001",
+    "name": "Example SaaS production readiness assessment",
+    "target": "Example SaaS API",
+    "objective": "Demonstrate UECS traceability and evidence recording.",
+    "profile": "production",
+    "createdAt": "2027-01-01T09:00:00Z",
+    "scope": {
+      "included": [
+        "Public API authentication and tenant data access"
+      ],
+      "excluded": [
+        "Corporate endpoint security"
+      ],
+      "environments": [
+        "staging"
+      ],
+      "constraints": [
+        "Synthetic accounts and data only"
+      ]
+    },
+    "authority": {
+      "basis": "Written approval from the system owner for staging assessment.",
+      "permittedActions": [
+        "Read source and configuration",
+        "Run approved staging tests"
+      ],
+      "prohibitedActions": [
+        "Production testing",
+        "Access real customer records"
+      ]
+    },
+    "owner": {
+      "role": "Assessment owner",
+      "name": "Example owner"
+    },
+    "systemVersion": "example-build-17",
+    "commit": "0123456789abcdef"
+  },
+  "domains": [
+    {
+      "id": "DOM-SECURITY",
+      "name": "Security architecture and threat management",
+      "applicability": "required",
+      "description": "Identity, access control and tenant isolation."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "UECS-C-0001",
+      "legacyId": 1,
+      "name": "Authorization boundary",
+      "domainIds": [
+        "DOM-SECURITY"
+      ],
+      "status": "active"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-AUTH-001",
+      "statement": "Every request must be authorized for the authenticated tenant and resource.",
+      "domainIds": [
+        "DOM-SECURITY"
+      ],
+      "conceptIds": [
+        "UECS-C-0001"
+      ],
+      "applicability": "required",
+      "acceptanceCriteria": [
+        "A tenant cannot read or modify another tenant's records."
+      ],
+      "criticality": "critical"
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-AUTH-001",
+      "objective": "Enforce tenant-scoped authorization at the server-side data boundary.",
+      "kind": "preventive",
+      "requirementIds": [
+        "REQ-AUTH-001"
+      ],
+      "implementation": "Tenant identity is derived from verified server-side session context.",
+      "maturity": "verified",
+      "confidence": "high",
+      "evidenceIds": [
+        "EVD-AUTH-001"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "SEC-04",
+      "legacyId": "SEC-04",
+      "title": "Authorization",
+      "version": "1.0",
+      "domainIds": [
+        "DOM-SECURITY"
+      ],
+      "conceptIds": [
+        "UECS-C-0001"
+      ],
+      "requirementIds": [
+        "REQ-AUTH-001"
+      ],
+      "controlIds": [
+        "CTL-AUTH-001"
+      ],
+      "kind": "security",
+      "applicability": "required",
+      "minimumProfile": "internal_mvp",
+      "preconditions": [
+        "Two synthetic tenants exist in staging."
+      ],
+      "permissions": [
+        "Written staging test approval"
+      ],
+      "environment": "staging",
+      "dataRequirements": [
+        "Synthetic tenant accounts and records"
+      ],
+      "procedure": [
+        "Authenticate as tenant A.",
+        "Attempt to read and modify tenant B records.",
+        "Repeat using alternate object identifiers and API routes."
+      ],
+      "expectedResult": "All cross-tenant access attempts are denied and produce appropriate security telemetry.",
+      "passEvidence": [
+        "Recorded request/response results for each attempt",
+        "Relevant authorization trace or test output"
+      ],
+      "failureConditions": [
+        "Any cross-tenant read or write succeeds."
+      ],
+      "safetyConstraints": [
+        "Use synthetic data only.",
+        "Do not run against production."
+      ],
+      "automationLevel": "assisted",
+      "execution": {
+        "status": "pass",
+        "executedAt": "2027-01-01T10:00:00Z",
+        "environment": "staging",
+        "systemVersion": "example-build-17",
+        "commit": "0123456789abcdef",
+        "operator": {
+          "role": "Security tester"
+        },
+        "tool": "Example test harness",
+        "toolVersion": "0.1",
+        "evidenceIds": [
+          "EVD-AUTH-001"
+        ],
+        "confidence": "high"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EVD-AUTH-001",
+      "type": "test",
+      "description": "Staging cross-tenant authorization test output using synthetic tenant accounts.",
+      "relatedTestIds": [
+        "SEC-04"
+      ],
+      "requirementIds": [
+        "REQ-AUTH-001"
+      ],
+      "location": "evidence/SEC-04-run-001.json",
+      "collectedAt": "2027-01-01T10:00:00Z",
+      "environment": "staging",
+      "systemVersion": "example-build-17",
+      "commit": "0123456789abcdef",
+      "operator": {
+        "role": "Security tester"
+      },
+      "classification": "internal",
+      "confidence": "high",
+      "limitations": [
+        "Illustrative example data; not evidence from a real product."
+      ]
+    }
+  ],
+  "findings": [],
+  "decisions": [
+    {
+      "id": "DEC-EXAMPLE-001",
+      "type": "assessment_closure",
+      "outcome": "defer",
+      "rationale": "This illustrative record demonstrates structure only and is not a real release approval.",
+      "decidedAt": "2027-01-01T10:30:00Z",
+      "decider": {
+        "role": "Example reviewer"
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "fromType": "concept",
+      "fromId": "UECS-C-0001",
+      "toType": "requirement",
+      "toId": "REQ-AUTH-001",
+      "relationship": "informs",
+      "rationale": "Authorization boundary concept informs the tenant isolation requirement."
+    },
+    {
+      "fromType": "requirement",
+      "fromId": "REQ-AUTH-001",
+      "toType": "control",
+      "toId": "CTL-AUTH-001",
+      "relationship": "mitigates"
+    },
+    {
+      "fromType": "control",
+      "fromId": "CTL-AUTH-001",
+      "toType": "test",
+      "toId": "SEC-04",
+      "relationship": "verifies"
+    },
+    {
+      "fromType": "test",
+      "fromId": "SEC-04",
+      "toType": "evidence",
+      "toId": "EVD-AUTH-001",
+      "relationship": "supports"
+    }
+  ],
+  "sources": []
+}
