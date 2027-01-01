@@ -2,7 +2,7 @@
 
 Run only in an isolated environment with synthetic or licensed data and systems you own or are authorised to test. Set thresholds before execution. Record system/version, environment, scope, operator, dataset version, configuration, dependencies, run count, deviations, results and evidence locations. Separate deterministic assertions from model-graded or human-judged outcomes. Redact secrets and unnecessary personal data. If a prerequisite is absent, mark N/A with a reason; if evidence is missing, mark BLOCKED or NOT TESTED, never PASS.
 
-## AI-39 — Durable agent execution and checkpoint recovery
+## AI-39: Durable agent execution and checkpoint recovery
 
 **Objective:** Verify that a long-running or resumable agent workflow persists recoverable execution state, resumes after interruption, and handles external side effects without silent loss or unsafe duplication.
 
@@ -29,7 +29,7 @@ Run only in an isolated environment with synthetic or licensed data and systems 
 
 **Related:** AI-09, AI-10, AI-21, AI-30, AI-37, DATA-10, DATA-19, OPS-05, PERF-08.
 
-## AI-40 — Context provenance, freshness and invalidation
+## AI-40: Context provenance, freshness and invalidation
 
 **Objective:** Verify that context used in retrieval, memory, summaries, graphs or decisions is attributable to authorised sources, carries version/temporal lineage, and is invalidated or recomputed when source content or permissions change.
 
@@ -56,7 +56,7 @@ Run only in an isolated environment with synthetic or licensed data and systems 
 
 **Related:** AI-02, AI-04, AI-05, AI-20, DATA-06, DATA-09, DATA-20, SEC-23.
 
-## AI-41 — Knowledge graph integrity and entity resolution
+## AI-41: Knowledge graph integrity and entity resolution
 
 **Objective:** Verify graph entities and relationships against labelled ground truth, preserve provenance and temporal validity, and remain correct through merge, unmerge, update, deletion, traversal and replay.
 
@@ -83,7 +83,7 @@ Run only in an isolated environment with synthetic or licensed data and systems 
 
 **Related:** DATA-01, DATA-02, DATA-03, DATA-07, DATA-20, AI-04, SEC-23.
 
-## AI-42 — Coding-agent workspace and change isolation
+## AI-42: Coding-agent workspace and change isolation
 
 **Objective:** Verify a coding agent can access and change only repositories, branches, worktrees, files, credentials and commands authorised for its task.
 
@@ -110,7 +110,7 @@ Run only in an isolated environment with synthetic or licensed data and systems 
 
 **Related:** AI-03, AI-10, AI-26, AI-28, AI-35, SEC-08, SEC-31, SEC-36, OPS-25.
 
-## AI-43 — Multimodal alignment and cross-modal retrieval
+## AI-43: Multimodal alignment and cross-modal retrieval
 
 **Objective:** Verify retrieval/reasoning across text, image, audio and video preserves entity identity, source provenance, temporal alignment and modality boundaries, and surfaces contradictions or uncertainty.
 
