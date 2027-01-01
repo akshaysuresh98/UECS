@@ -1,0 +1,37 @@
+name: UECS specification integrity
+
+on:
+  push:
+    branches:
+      - main
+      - uecs-2.0-architecture
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uecs-spec-integrity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-standard:
+    name: Validate catalogue, checklist and documentation links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate UECS specification integrity
+        run: python scripts/validate_standard.py
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Confirm generated sign-off checklist is current
+        run: python scripts/build_signoff.py --check
