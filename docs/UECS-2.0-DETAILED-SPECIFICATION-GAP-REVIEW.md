@@ -147,8 +147,9 @@ These should be amendments to existing tests, not new test IDs, unless review of
 | Outcome | Count of review candidates |
 |---|---:|
 | Covered by existing specification | 6 |
-| Covered with detail amendment recommended | 4 |
-| Partial; new test candidate proposed | 5 |
+| Covered with detail amendment recommended | 3 |
+| Partial; detail amendment recommended | 3 |
+| Partial; new test candidate proposed | 3 |
 | **Total reviewed** | **15** |
 
 This count describes the 15 gap-review candidates only. It is not a count of all 460 concepts or all 264 tests.
