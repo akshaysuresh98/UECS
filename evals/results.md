@@ -1,12 +1,12 @@
 # Evaluation and validation results
 
-- Revision: UECS 1.6
-- Date: 2026-12-24, with the second field run added the same day
-- Behavior cases: 34 (30 from version 1.5, plus 4 added in 1.6)
+- Revision: UECS 2.0
+- Date: 2026-12-28
+- Behavior cases: 39 (34 from version 1.6, plus 5 added in 2.0)
 
 ## Behavior cases
 
-**None of these cases has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Versions 1.4 to 1.6 changed the description, the routing table, or the test catalogue, so run all 34 cases before relying on automatic skill selection or on how an agent behaves with this skill.
+**None of these cases has been run in a real agent yet.** The PASS marks below come from an author-led tabletop walkthrough of an earlier version: a person compared the text with the expected answers. Versions 1.4 to 2.0 changed the description, the routing table, or the test catalogue, so run all 39 cases before relying on automatic skill selection or on how an agent behaves with this skill.
 
 | Area | Cases | Result |
 |---|---|---|
@@ -21,6 +21,7 @@
 | Added in 1.4 | Launch gate, open sign-up abuse, MCP server review, exploited vulnerability with EU customers, negative control for launch copy | NOT RUN |
 | Added in 1.5 | Marketing site: AI search and image weight | NOT RUN |
 | Added in 1.6 | Clean scans, reading code for hidden rules, checking a finding and its repeats, AI agent in CI | NOT RUN |
+| Added in 2.0 | Plan review, plan against working code, customers behind a pooler, approval without a screen, script that could not check | NOT RUN |
 
 ## Field run, 2026-12-24
 
@@ -65,14 +66,36 @@ So the two ways of working find different things, and neither replaces the other
 | A problem was seen, not written down, and lost | Step 2 says to write each lead down |
 | Opening the earlier report first would have shown what to look for | Leads first, then the earlier report |
 
+## Trial of the 2.0 scripts, 2026-12-28
+
+The five audit scripts ran on a local copy of one private codebase, in two states: as it stood when an outside audit listed nine faults, and as it is today. The person who wrote the scripts also read the results.
+
+| Measure | Result |
+|---|---|
+| Earlier faults that a script pointed at | 5 of 9. The other four need a person to follow the written tests or read the code |
+| Certain faults reported on today's code | 5 at first. Two were wrong, as the table below says. The scripts now report 4 |
+| Leads for a person to check on today's code | 43, many of them the same lead on several lines |
+
+The scripts are a quick first look. They see files, settings, and history. They do not see what the code trusts, or how much work one caller can cause.
+
+| Seen in the trial | Change in 2.0 |
+|---|---|
+| A section of another document was reported as missing from this one | A version number or file name in front of the word "section" is now understood |
+| The same lead on 16 lines filled the report | One row for each file, with all its line numbers |
+| A licence run passed although it had left out the optional packages | Each run says how many packages it read, names the extras it left out, and takes `--extra` |
+| Some faults were written in ways that the scripts did not read | They now see risky connection defaults, tests taken out of a list, packaged code kept in the repository, and an install of the project that brings in unchecked packages |
+| A database setting on a private connection was called a certain fault, though it only leaks when requests share a connection | It is a lead, and a fault only where the project shows a pool or a pooler |
+| One fetch was reported twice, and a page's own fetch was reported as a server's | Reported once, where the address is built, and not at all for a page |
+
 ## Automated checks
 
-| Check | Result for 1.6 |
+| Check | Result for 2.0 |
 |---|---|
-| Script tests (`python3 -m unittest discover -s tests`) | PASS: 44 tests on Linux (Python 3.13). CI runs them on Windows and Ubuntu for each pull request |
-| Do the tests catch broken code? | PASS for 1.4: 16 rules were removed from the scripts one at a time in a scratch copy, and a test failed each time. Not repeated for 1.5 or 1.6 |
-| Validator | PASS: 245 test IDs including all 74 original tests, sign-off checklist in sync, links, headings, counts, and source register |
-| ZIP | PASS: 39 files under one `uecs/` folder |
-| Source links | 116 links opened on 2026-12-22: none dead. The ISO/IEC 25010 page refuses scripts and was not re-read. The links added in 1.5 and 1.6 were read on 2026-12-24, some from copies saved up to eight weeks earlier |
+| Script tests (`python3 -m unittest discover -s tests`) | PASS: 150 tests on Linux (Python 3.11 and 3.13), 106 of them for the audit scripts. CI runs them on Windows and Ubuntu for each pull request |
+| Do the tests catch broken code? | PASS: 80 rules were removed from the audit scripts one at a time in a scratch copy, and a test failed each time. The packaging scripts had the same trial in 1.4, with 16 rules, not repeated since |
+| Validator | PASS: 264 test IDs including all 74 original tests, sign-off checklist in sync, links, headings, counts, and source register |
+| ZIP | PASS: 52 files under one `uecs/` folder |
+| Source links | 116 links opened on 2026-12-22: none dead. The ISO/IEC 25010 page refuses scripts and was not re-read. The links added in 1.5 and 1.6 were read on 2026-12-24, some from copies saved up to eight weeks earlier. The links added in 2.0 were read on 2026-12-28 |
+| Database steps | The customer separation steps for DATA-18 were run on a throwaway PostgreSQL 16 database and did what the text says. The steps for other databases and hosted services were not run |
 
 These checks prove the package is consistent. They do not prove how a model behaves with it, and they are not an independent review or a certification.

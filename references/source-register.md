@@ -47,7 +47,7 @@
 
 ## Sources for the test catalogue
 
-Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above; CAT-57 to CAT-68 were added and read on 2026-12-24, some from copies saved up to eight weeks earlier.
+Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same audit date and meaning as above; CAT-57 to CAT-68 were added and read on 2026-12-24, some from copies saved up to eight weeks earlier. CAT-69 to CAT-80 were added and read on 2026-12-28; a date is given where the copy was older.
 
 | ID | Source and URL | Version/date | Audit status and use |
 |---|---|---|---|
@@ -119,6 +119,18 @@ Used to write the steps, pass evidence, and added tests in `tests-*.md`. Same au
 | CAT-66 | [Semgrep editions compared](https://docs.semgrep.dev/semgrep-pro-vs-oss), [Semgrep metrics](https://docs.semgrep.dev/metrics), and [About the CodeQL CLI](https://docs.github.com/en/code-security/codeql-cli/getting-started-with-the-codeql-cli/about-the-codeql-cli) | Living | What the free Semgrep edition can follow and what it reports back; CodeQL licence limits, for SEC-42 step 5 |
 | CAT-67 | [Trivy filesystem scanning](https://trivy.dev/docs/latest/guide/target/filesystem/) and [March 2026 compromise](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) | Living; 2026-03-19 | Which scans are on by default, and why to pin scanners by commit SHA, for SEC-42 step 5 |
 | CAT-68 | [CodeRabbit tool catalog](https://docs.coderabbit.ai/tools/list) | Living | Example of a paid AI review service that also runs scanners, for SEC-42 step 5; not tested by UECS |
+| CAT-69 | PostgreSQL: [row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [SET](https://www.postgresql.org/docs/current/sql-set.html), [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html), and [SQL dump](https://www.postgresql.org/docs/current/backup-dump.html) | Current docs (19) | Who skips row rules, how long a setting lasts, invalid indexes, and roles left out of `pg_dump`, for DATA-05, DATA-18, and OPS-04. The DATA-18 queries were run on PostgreSQL 16 |
+| CAT-70 | [PgBouncer features](https://www.pgbouncer.org/features.html) | Living | What transaction pooling does not support, for DATA-18 and DATA-19 |
+| CAT-71 | [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys) | Living | Secret keys skip row rules and belong in backend code with its own checks, for DATA-18 |
+| CAT-72 | [OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) | Living | Connect to the checked address, check every answer, no redirects, for SEC-43 |
+| CAT-73 | [Unicode UTS 39](https://www.unicode.org/reports/tr39/tr39-19.html) | Revision 19 read; newer ones exist | Look-alike comparison that is never stored or shown, for SEC-45 |
+| CAT-74 | [RFC 8785, JSON Canonicalization Scheme](https://www.rfc-editor.org/info/rfc8785/) | 2020-06 | Number limits and no Unicode normalisation, for AI-36 |
+| CAT-75 | [RFC 8725, JWT best current practices](https://www.rfc-editor.org/info/rfc8725/) | 2020-02; a revision is in draft | A fixed algorithm list on the server; HS256 is not banned, for SEC-14 |
+| CAT-76 | [Kubernetes pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/) | Living | Traffic can still arrive after the stop signal, for OPS-27 |
+| CAT-77 | [Python time](https://docs.python.org/3/library/time.html) and [supported versions](https://devguide.python.org/versions/) | Living | Steady clocks for CORE-17; 3.10 is past end of life, so the scripts need 3.11 |
+| CAT-78 | [GitHub: using pull_request_target securely](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target) | Copy of 2026-12-02 | Rules in `audit_ci_supply_chain.py`; GitHub's default policy began to block this trigger in affected public repositories on 2026-12-02 |
+| CAT-79 | [Gitleaks](https://github.com/gitleaks/gitleaks) | Copy of 2026-10-30; security fixes only since then, by its own notice | Scans the text that `git log -p` prints, for OPS-26. A key planted in a committed database was not in that text |
+| CAT-80 | [AWS: port 25 restriction](https://repost.aws/knowledge-center/ec2-port-25-throttle) | Living | Outbound mail blocked by default, for SEC-44 |
 
 ## Audit skills UECS was compared with
 

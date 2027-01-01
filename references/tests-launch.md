@@ -21,7 +21,7 @@ Do not launch while any of these is true. The list applies as soon as real users
 | # | Stop if | Tests |
 |---|---|---|
 | 1 | A secret key is exposed in the app, repository, or logs and has not been replaced | SEC-08 |
-| 2 | One user or customer can see or change another's data | SEC-04, SEC-23 |
+| 2 | One user or customer can see or change another's data, or nobody has tested it over the shared database connections that production uses | SEC-04, SEC-23, DATA-18 |
 | 3 | Paid access is granted without a verified payment | SEC-13 |
 | 4 | Untrusted content can make the AI take an action, or an agent runs without limits | AI-03, AI-10, AI-21 |
 | 5 | A legal duty that applies on day one is not met | GOV-02 |
@@ -29,9 +29,11 @@ Do not launch while any of these is true. The list applies as soon as real users
 | 7 | No restore has been tried, or there is no way to roll back | OPS-04, OPS-10 |
 | 8 | Anyone can trigger unlimited paid calls (AI, SMS, email, compute) | SEC-12, COST-09 |
 | 9 | Nobody is on watch, or a risky feature has no off-switch | LAUNCH-05, LAUNCH-06 |
-| 10 | A test the risk profile requires has no evidence | GOV-09 |
+| 10 | A test the risk profile requires has no evidence, or its evidence comes from a stand-in database or a run that left tests out | GOV-09, CORE-03, CORE-26 |
+| 11 | An action needs a person's approval, and nobody has given one through the live screen | AI-36 |
+| 12 | The repository holds a database, archive, or data export that nobody has opened and checked | OPS-26 |
 
-Items 1 to 6 cannot be accepted as a risk: fix them, or ship with that feature switched off. For items 7 to 10, only the accountable owner can accept the risk, in writing, with a fix date.
+Items 1 to 6 cannot be accepted as a risk: fix them, or ship with that feature switched off. For items 7 to 12, only the accountable owner can accept the risk, in writing, with a fix date.
 
 ## When to run which tests
 
@@ -39,12 +41,14 @@ Problems are cheapest to fix early, so do not leave everything for launch week. 
 
 | Gate | Question | Tests to have passed |
 |---|---|---|
-| 1. Design agreed | Should we build it, and what could go wrong? | COST-14, SEC-11, DATA-14, GOV-02, GOV-07, GOV-11, GOV-13, and a first list of abuse cases (SEC-10) |
-| 2. Built | Does each change meet the bar? | CORE-02, CORE-03, CORE-05, CORE-09, CORE-20, SEC-08, SEC-09, SEC-15, SEC-19, DATA-03, AI-01, GOV-15 |
-| 3. Feature complete | Does the whole product work for real people, and resist misuse? | CORE-01, CORE-04, CORE-22, CORE-23, UX-01, UX-02, SEC-03, SEC-04, SEC-13, SEC-24, [abuse tests](tests-abuse-safety.md) |
-| 4. Release candidate | Does it survive attack, load, and failure? | SEC-02, SEC-12, SEC-33, PERF-01 to PERF-03, PERF-18, PERF-23, OPS-04, OPS-10, OPS-21, AI-03, AI-13, AI-29 |
+| 1. Design agreed | Should we build it, and what could go wrong? | ARCH-01 to ARCH-04, CORE-07, COST-14, SEC-11, DATA-14, GOV-02, GOV-07, GOV-11, GOV-13, and a first list of abuse cases (SEC-10) |
+| 2. Built | Does each change meet the bar? | CORE-02, CORE-03, CORE-05, CORE-09, CORE-20, SEC-08, SEC-09, SEC-15, SEC-19, DATA-03, DATA-17, AI-01, GOV-15, OPS-25, OPS-26 |
+| 3. Feature complete | Does the whole product work for real people, and resist misuse? | CORE-01, CORE-04, CORE-22, CORE-23, UX-01, UX-02, SEC-03, SEC-04, SEC-13, SEC-24, SEC-43, DATA-18, AI-36, AI-37, [abuse tests](tests-abuse-safety.md) |
+| 4. Release candidate | Does it survive attack, load, and failure? | SEC-02, SEC-12, SEC-33, PERF-01 to PERF-03, PERF-18, PERF-23, OPS-04, OPS-10, OPS-21, OPS-27, COST-15, AI-03, AI-13, AI-29 |
 | 5. Launch week | Are we ready to run it? | LAUNCH-01 to LAUNCH-08, OPS-07, OPS-08, OPS-16, OPS-20, UX-12, UX-13, GOV-08, GOV-10 |
 | 6. Launch day | Go or no-go? | The stop-ship list, CORE-08, GOV-09, then a staged release (OPS-11) |
 | 7. After launch | Is it really working? | LAUNCH-09, OPS-09, ABUSE-14, SEC-34, and SEC-38 for every security fix |
+
+At gate 1, a plan that replaces working code needs the four items in ARCH-02 before anyone builds it.
 
 A small internal tool can pass gates 1 to 6 in an afternoon. The order still holds.

@@ -16,17 +16,21 @@ import build_signoff  # noqa: E402  this script's own neighbour, never the check
 
 REQUIRED = [
     "SKILL.md", "UECS-STANDARD.md", "LICENSE", "agents/openai.yaml",
+    "agents/adversarial-qa-breaker.md", "agents/redteam-spec-reviewer.md", "agents/repo-spec-reconciler.md",
     "references/assessment-method.md", "references/universal-engineering.md",
     "references/security.md", "references/reliability-testing-deployment.md",
     "references/ai-agents.md", "references/ai-built-apps.md", "references/automation-workflows.md",
-    "references/code-reading.md",
+    "references/code-reading.md", "references/steps-approvals-billing.md",
+    "references/steps-data-tenancy.md", "references/steps-ssrf-parsing.md",
     "references/reverse-engineering.md", "references/source-register.md",
     "references/test-catalogue.md", "references/coverage-map.md",
     *(f"references/{name}" for name, _ in build_signoff.CATEGORIES),
     "templates/assessment.md", "templates/threat-model.md", "templates/source-audit.md",
     "templates/signoff-checklist.md",
     "scripts/build_signoff.py", "scripts/check_sources.py", "scripts/package_skill.py",
-    "scripts/validate_skill.py",
+    "scripts/validate_skill.py", "scripts/audit_common.py", "scripts/audit_ci_supply_chain.py",
+    "scripts/audit_db_and_network_static.py", "scripts/audit_licenses.py", "scripts/audit_repo_topology.py",
+    "scripts/audit_spec_integrity.py",
     "evals/cases.jsonl", "evals/rubric.md", "evals/results.md",
 ]
 FOLDERS = ("agents", "evals", "references", "templates")

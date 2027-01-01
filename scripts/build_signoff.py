@@ -23,6 +23,7 @@ CATEGORIES = [
     ("tests-governance-release.md", "GOV"),
     ("tests-abuse-safety.md", "ABUSE"),
     ("tests-launch.md", "LAUNCH"),
+    ("tests-spec-and-docs.md", "ARCH"),
 ]
 ORIGINAL_TESTS = 74
 REQUIRED_PREFIXES = ("All", "MVP+", "Prod+", "High")
