@@ -170,7 +170,7 @@ uecs/
 │   ├── code-reading.md          #   Reading source code, using scanners, proving findings, finding repeats
 │   ├── automation-workflows.md  #   Webhooks, jobs, integrations, idempotency, approvals
 │   ├── reverse-engineering.md   #   Authorized discovery and compatibility work
-│   ├── test-catalogue.md        #   Index of all 264 tests and how to use them
+│   ├── test-catalogue.md        #   Index of all 269 tests and how to use them
 │   ├── tests-*.md               #   One file per category: steps, pass evidence, when required
 │   ├── steps-*.md               #   Longer steps: tenancy and workers, fetching and parsing, approvals and spending
 │   ├── coverage-map.md          #   Which tests answer OWASP, CISA, ISO 25010 and others; what is not covered
