@@ -146,7 +146,7 @@ def validate(root: Path) -> list[str]:
         text = readme.read_text(encoding="utf-8")
         if not re.search(r"\b269\s+tests\b", text):
             errors.append("README.md: test-count statement must report 269 tests")
-        if not re.search(r"AI and agentic systems\\s*\\|\\s*43\\b", text, re.I):
+        if not re.search(r"AI and agentic systems\s*\|\s*43\b", text, re.I):
             errors.append("README.md: category summary must report 43 AI and agentic tests")
     return errors
 
